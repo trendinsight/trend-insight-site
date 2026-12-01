@@ -90,6 +90,12 @@ a{color:inherit;text-decoration:none}
 .bdg.HOLD{color:#cfe0ff}.bdg.ADD{background:rgba(255,92,92,.12);color:#ff9e9e}
 .bdg.PARTIAL_SELL{background:rgba(242,181,68,.12);color:#ffd27a}
 .bdg.STOP,.bdg.EXIT{background:rgba(79,155,255,.14);color:#9cc7ff}
+.bdg.SKIP{background:rgba(143,161,189,.14);color:#c8d3e6;border-color:#3a4f78}
+.bdg.PROB{background:rgba(242,181,68,.12);color:#ffd27a;border-color:rgba(242,181,68,.4)}
+.skip-card{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.gauge{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:900;font-size:1.6rem}
+.gauge small{font-size:.7rem;color:var(--muted);font-weight:700}
+@media(max-width:560px){.skip-card{grid-template-columns:1fr;justify-items:start}}
 .bdg.EXTEND{background:linear-gradient(90deg,rgba(255,107,107,.2),rgba(111,168,255,.2));color:#fff}
 .pos-pnl{text-align:right}
 .pos-pnl .v{font-size:1.6rem;font-weight:900}
@@ -125,6 +131,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .rule b em{font-style:normal;color:var(--gold);margin-right:6px}
 .rule p{font-size:.85rem;color:var(--muted)}
 .rule .tr{display:flex;gap:6px;margin-top:8px}
+.rule.key{grid-column:1/-1;border-color:rgba(242,181,68,.5);background:linear-gradient(135deg,rgba(242,181,68,.07),var(--card))}
 .rule .tr span{flex:1;text-align:center;padding:6px 4px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);font-size:.76rem;font-weight:700;color:#cfe0ff}
 .note{font-size:.76rem;color:var(--dim);margin-top:30px;line-height:1.7}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.cycle{grid-template-columns:1fr 1fr}.step:after{display:none}.prin{grid-template-columns:1fr}.grid2,.rules{grid-template-columns:1fr}}
@@ -141,7 +148,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
   <section class="hero">
     <div class="zo"><span class="z">0</span><span class="arr">━━▶</span><span class="o">1</span></div>
     <h1><span>Weekly Trend Trading</span> — 매주 한 종목, 한 번의 확신</h1>
-    <p class="lead">매주 일요일 저녁, 기본적 분석과 기술적 분석을 겹쳐 다음 한 주 모멘텀이 가장 강할 단 한 종목을 고릅니다. 500만원으로 시작해 3번에 나눠 사고, 매일 종가에 논거를 점검하며, 결과는 그대로 다음 주 자본이 됩니다. 수익도 손실도 지우지 않고 쌓아갑니다.</p>
+    <p class="lead">매주 일요일 저녁, 기본적 분석과 기술적 분석을 겹쳐 다음 한 주 모멘텀이 가장 강할 단 한 종목을 고릅니다. 이길 확률이 50%를 넘지 않으면 그 주는 쉽니다. 산다면 500만원으로 시작해 3번에 나눠 사고, 매일 종가에 논거를 점검하며, 결과는 그대로 다음 주 자본이 됩니다. 수익도 손실도 지우지 않고 쌓아갑니다.</p>
     <div class="quote">"남들이 동의하지 않는, 당신만 아는 중요한 진실은 무엇인가?" — Peter Thiel, <i>Zero to One</i></div>
     <div><span class="status-pill" id="status"><span class="dot"></span><span>불러오는 중…</span></span></div>
     <div class="demo-banner" id="demo-banner">⚠ 지금 보시는 화면은 레이아웃 미리보기용 <u>예시 데이터</u>입니다. 실제 매매 기록이 아닙니다. <a href="#" id="demo-off" style="text-decoration:underline">실제 데이터로 돌아가기</a></div>
@@ -170,7 +177,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <h2>🔁 한 주의 사이클 <small id="cycle-note"></small></h2>
     <div class="cycle" id="cycle">
       <div class="step" data-k="collect"><div class="d">토~일 오후</div><b>데이터 수집</b><span>시장 게이트 · 수급 · 업종 · 실적 · 공시 · 차트</span></div>
-      <div class="step" data-k="select"><div class="d">일요일 20:00</div><b>한 종목 선정</b><span>기본 × 기술 × 모멘텀 채점 → 1위 한 종목, 리스크부터 기록</span></div>
+      <div class="step" data-k="select"><div class="d">일요일 20:00</div><b>한 종목 선정</b><span>기본 × 기술 × 모멘텀 채점 → 1위 한 종목 · 상승 확률 50% 이하면 쉼</span></div>
       <div class="step" data-k="buy"><div class="d">월~수</div><b>3분할 매수</b><span>40% 정찰 → 30% 지지·돌파 확인 → 30% 추세 확인</span></div>
       <div class="step" data-k="check"><div class="d">매일 종가</div><b>논거 점검</b><span>유지 · 약화 → 부분 매도 · 훼손 → 손절</span></div>
       <div class="step" data-k="judge"><div class="d">금요일 종가</div><b>정산 or 연장</b><span>힘이 남았으면 연장 보유, 아니면 정산 → 다음 주 자본</span></div>
@@ -191,6 +198,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <h2>📜 운용 규칙</h2>
     <div class="rules">
       <div class="rule"><b><em>①</em>한 주에 한 종목</b><p>코스피200 + 코스닥150 안에서, 기본적 분석(실적·밸류·업황)과 기술적 분석(추세·수급·거래량·매물대)이 동시에 가리키는 종목 하나만 고릅니다. 시장 게이트가 위험이면 그 주는 쉬고 현금으로 기록합니다.</p></div>
+      <div class="rule key"><b><em>⑦</em>확률이 50% 이하면 쉰다</b><p>매주 선정한 1위 종목이 다음 한 주에 오를 확률을 숫자로 추정합니다 (시장 국면 기본 확률 + 종목 점수 보정 + 같은 조건에서의 과거 주간 상승 비율). <b style="color:#ffd27a">50% 이하이면 매수하지 않고 그 주를 건너뜁니다.</b> 하락장에서도 억지로 사지 않습니다. 쉰 주는 자본이 그대로 유지되고, 그때 1위였던 종목이 실제로 어떻게 움직였는지도 함께 기록해 "쉰 판단"이 옳았는지 검증합니다.</p><div class="tr"><span>50% 초과<br>3분할 매수</span><span>50% 이하<br>건너뜀 · 현금 유지</span><span>시장 게이트 위험<br>건너뜀</span></div></div>
       <div class="rule"><b><em>②</em>3번에 나눠 산다</b><p>한 번에 다 사지 않습니다. 시장이 논거를 확인해 줄 때만 더 삽니다. 확인이 안 되면 3차는 생략합니다.</p><div class="tr"><span>1차 40%<br>정찰</span><span>2차 30%<br>지지·돌파</span><span>3차 30%<br>추세 확인</span></div></div>
       <div class="rule"><b><em>③</em>매일 종가에 논거 점검</b><p>선정할 때 적은 '논거 훼손 조건'을 매일 종가로 확인합니다. 약화되면 부분 매도, 훼손되거나 손절가를 종가로 이탈하면 전량 매도합니다. 장중 흔들림이 아니라 종가로 판단합니다.</p></div>
       <div class="rule"><b><em>④</em>힘이 남으면 더 탄다</b><p>금요일 종가에 추세·수급·상대강도가 살아 있으면 정산하지 않고 연장 보유합니다. 손절가는 트레일링으로 끌어올려 수익을 지키면서 늘립니다. 연장 중에는 새 종목을 고르지 않습니다.</p></div>
@@ -221,16 +229,19 @@ td.num,th.num{text-align:right;white-space:nowrap}
     document.getElementById('asof').textContent='기준일 '+(D.updated||'—');
 
     // status
-    var st=document.getElementById('status'),live=cur&&cur.status&&cur.status!=='CLOSED';
+    var st=document.getElementById('status'),live=cur&&cur.status&&cur.status!=='CLOSED'&&cur.status!=='SKIPPED';
     var label;
-    if(live)label=(cur.extended?'연장 보유 중':cur.week_no+'회차 운용 중')+' · '+esc(cur.name);
+    if(cur&&cur.status==='SKIPPED')label=(cur.week_no?cur.week_no+'회차 ':'')+'건너뜀 · 상승 확률 '+esc(cur.prob)+'% (50% 이하)';
+    else if(live)label=(cur.extended?'연장 보유 중':cur.week_no+'회차 운용 중')+' · '+esc(cur.name);
     else if(!H.length)label='첫 회차 대기 · '+esc(C.start_date||'')+' (일) 20:00 선정';
     else label='다음 회차 선정 대기 · 일요일 20:00';
     st.innerHTML='<span class="dot'+(live?' live':'')+'"></span><span>'+label+'</span>';
 
     // KPI
-    var n=H.length,wins=H.filter(function(h){return +h.ret>0;}).length;
-    var avg=n?H.reduce(function(s,h){return s+(+h.ret||0);},0)/n:null;
+    var TR=H.filter(function(h){return !h.skipped;}),SK=H.length-TR.length;
+    var n=TR.length,wins=TR.filter(function(h){return +h.ret>0;}).length;
+    var avg=n?TR.reduce(function(s,h){return s+(+h.ret||0);},0)/n:null;
+    var skOk=H.filter(function(h){return h.skipped&&h.top_ret!=null&&+h.top_ret<=0;}).length;
     var cum=(eq/start-1)*100;
     var curve=D.equity_curve||[],peak=start,mdd=0;
     curve.forEach(function(p){var e=+p.equity;if(e>peak)peak=e;var dd=(e/peak-1)*100;if(dd<mdd)mdd=dd;});
@@ -240,7 +251,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     document.getElementById('kpis').innerHTML=
       '<div class="kpi main"><div class="l">현재 자산 (다음 회차 투입금)</div><div class="v">'+man(eq)+'</div><div class="s">시작 '+man(start)+'</div></div>'+
       '<div class="kpi"><div class="l">누적 수익률</div><div class="v">'+pct(cum)+'</div><div class="s">코스피 대비 '+(kcum==null?'—':pct(cum-kcum))+'</div></div>'+
-      '<div class="kpi"><div class="l">승률</div><div class="v">'+(n?Math.round(wins/n*100)+'%':'—')+'</div><div class="s">'+wins+'승 '+(n-wins)+'패 · 총 '+n+'회차</div></div>'+
+      '<div class="kpi"><div class="l">승률</div><div class="v">'+(n?Math.round(wins/n*100)+'%':'—')+'</div><div class="s">'+wins+'승 '+(n-wins)+'패 · 매수 '+n+'회 · 쉰 주 '+SK+'회'+(SK?' (쉰 판단 적중 '+skOk+'/'+SK+')':'')+'</div></div>'+
       '<div class="kpi"><div class="l">회차 평균 수익률</div><div class="v">'+pct(avg)+'</div><div class="s">최대 낙폭 '+pct(mdd)+' · 연장 '+ext+'회</div></div>';
 
     chart(curve,start);
@@ -274,7 +285,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
   function cycle(cur){
     var k='collect',note='';
     var now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})),dw=now.getDay(),hr=now.getHours();
-    if(cur&&cur.status&&cur.status!=='CLOSED'){
+    if(cur&&cur.status==='SKIPPED'){k=(dw===0&&hr>=18)?'select':'collect';note='이번 주는 쉬는 주 — 다음 일요일 다시 선정';}
+    else if(cur&&cur.status&&cur.status!=='CLOSED'){
       if(cur.extended){k='check';note='연장 보유 중 — 매일 종가 점검';}
       else if(dw===5&&hr>=15)k='judge';
       else if(dw>=1&&dw<=3){var t=cur.tranches||[];k=t.some(function(x){return x.status==='planned';})?'buy':'check';}
@@ -291,12 +303,22 @@ td.num,th.num{text-align:right;white-space:nowrap}
       box.innerHTML='<div class="empty"><div class="big">아직 선정된 종목이 없습니다</div>'+esc(C.select_time||'매주 일요일 20:00')+'에 한 종목이 선정되어 이곳에 올라옵니다.<br>선정 이유는 <b style="color:#ff9a9e">리스크·반론부터</b> 적고, 그다음 기본적·기술적 논거와 논거 훼손 조건을 함께 기록합니다.</div>';
       return;
     }
+    if(c.status==='SKIPPED'){
+      sub.textContent=(c.week_no?c.week_no+'회차 · ':'')+'판정 '+(c.selected_at||'');
+      var pr=+c.prob,col=pr>=45?'#ffd27a':'#9cc7ff';
+      var rs=c.skip_reason||[];if(typeof rs==='string')rs=[rs];
+      box.innerHTML='<div class="skip-card"><div class="gauge" style="background:conic-gradient('+col+' '+(pr*3.6)+'deg,#1c2d4a 0);"><div style="background:var(--card);width:96px;height:96px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center">'+esc(c.prob)+'%<small>상승 확률</small></div></div>'+
+        '<div><div class="pos-name" style="font-size:1.4rem">이번 주는 쉽니다</div><div class="badges"><span class="bdg SKIP">건너뜀 · 현금 '+man(c.capital)+' 유지</span>'+(c.gate?'<span class="bdg">시장 게이트 '+esc(c.gate)+'</span>':'')+'</div>'+
+        '<p style="color:#c8d3e6;font-size:.9rem;margin-top:10px">상승 확률이 50%를 넘지 않아 매수하지 않았습니다.'+(c.name?' 1위 후보는 <b>'+esc(c.name)+'</b>'+(c.code?' ('+esc(c.code)+')':'')+'였고, 금요일 종가로 이 종목이 실제로 어떻게 움직였는지 기록합니다.':'')+'</p>'+
+        (rs.length?'<div class="box" style="margin-top:12px"><h3>쉬는 이유</h3><ul>'+rs.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'')+'</div></div>';
+      return;
+    }
     sub.textContent=(c.week_no?c.week_no+'회차 · ':'')+'선정 '+(c.selected_at||'')+(c.extended?' · 연장 보유 중':'');
     var th=c.thesis||{},sc=c.scores||{},T=c.tranches||[],K=c.checks||[];
     var last=K.length?K[K.length-1]:null;
     var h='<div class="pos-head"><div><div class="pos-name">'+esc(c.name)+'<small>'+esc(c.code)+' · '+esc(c.market||'')+' · '+esc(c.sector||'')+'</small></div>'+
       '<div class="badges">'+(last?'<span class="bdg '+esc(last.thesis)+'">'+esc(TH[last.thesis]||last.thesis)+'</span><span class="bdg '+esc(last.action)+'">'+esc(ACT[last.action]||last.action)+'</span>':'<span class="bdg">매수 대기</span>')+
-      (c.extended?'<span class="bdg EXTEND">연장 '+esc(c.extend_weeks||1)+'주차</span>':'')+'</div></div>'+
+      (c.prob!=null?'<span class="bdg PROB">상승 확률 '+esc(c.prob)+'%</span>':'')+(c.extended?'<span class="bdg EXTEND">연장 '+esc(c.extend_weeks||1)+'주차</span>':'')+'</div></div>'+
       '<div class="pos-pnl"><div class="v">'+pct(c.ret)+'</div><div class="s">투입 '+man(c.capital)+' · 평가 '+man(c.value)+'</div><div class="s">평균단가 '+won(c.avg_cost)+' · 손절가 <b style="color:#9cc7ff">'+won(c.stop)+'</b></div></div></div>';
     h+='<div class="score-row">';
     [['fundamental','기본적 분석'],['technical','기술적 분석'],['momentum','모멘텀·수급'],['total','종합']].forEach(function(a){
@@ -326,6 +348,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     if(!H.length){box.innerHTML='<div class="empty">첫 회차가 끝나면 여기에 쌓이기 시작합니다.</div>';return;}
     var h='<table><thead><tr><th>회차</th><th>종목</th><th class="hidem">보유 기간</th><th class="num hidem">투입</th><th class="num">종료 자산</th><th class="num">수익률</th><th class="num hidem">코스피 대비</th><th>종료 사유</th></tr></thead><tbody>';
     H.slice().sort(function(a,b){return (b.week_no||0)-(a.week_no||0);}).forEach(function(r){
+      if(r.skipped){h+='<tr style="opacity:.85"><td>'+esc(r.week_no)+'</td><td><span class="bdg SKIP">쉰 주</span> <span style="color:#8fa1bd;font-size:.8rem">상승 확률 '+esc(r.prob)+'%'+(r.top_name?' · 1위 후보 '+esc(r.top_name)+' 실제 '+(r.top_ret!=null?pct(r.top_ret):'—'):'')+'</span></td><td class="hidem">'+esc(r.entry_date||'')+' ~ '+esc(r.exit_date||'')+'</td><td class="num hidem">'+man(r.capital_start)+'</td><td class="num">'+man(r.capital_end)+'</td><td class="num">'+pct(0)+'</td><td class="num hidem">'+pct(r.excess)+'</td><td>'+esc(r.exit_reason||'확률 50% 이하')+'</td></tr>';return;}
       h+='<tr><td>'+esc(r.week_no)+'</td><td><b>'+esc(r.name)+'</b>'+(r.extended?' <span class="bdg EXTEND">연장</span>':'')+(r.lesson?'<div style="color:#8fa1bd;font-size:.78rem;margin-top:2px">💡 '+esc(r.lesson)+'</div>':'')+'</td><td class="hidem">'+esc(r.entry_date||'')+' ~ '+esc(r.exit_date||'')+'</td><td class="num hidem">'+man(r.capital_start)+'</td><td class="num">'+man(r.capital_end)+'</td><td class="num">'+pct(r.ret)+'</td><td class="num hidem">'+pct(r.excess)+'</td><td>'+esc(r.exit_reason||'')+'</td></tr>';
     });
     box.innerHTML=h+'</tbody></table>';
@@ -339,8 +362,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
       {week_no:1,name:'예시종목A',entry_date:'01-05',exit_date:'01-09',capital_start:5000000,capital_end:5185000,ret:3.7,excess:2.5,exit_reason:'금요일 정산'},
       {week_no:2,name:'예시종목B',entry_date:'01-12',exit_date:'01-14',capital_start:5185000,capital_end:5032000,ret:-2.95,excess:-2.2,exit_reason:'논거 훼손 손절',lesson:'2차 매수 전 거래량 확인 규칙을 지켰다면 손실 절반'},
       {week_no:3,name:'예시종목C',entry_date:'01-19',exit_date:'01-30',capital_start:5032000,capital_end:5296000,ret:5.25,excess:3.4,exit_reason:'트레일링 스탑',extended:true},
+      {week_no:5,skipped:true,prob:46,top_name:'예시종목F',top_ret:-3.1,entry_date:'02-09',exit_date:'02-13',capital_start:5241000,capital_end:5241000,ret:0,excess:1.8,exit_reason:'확률 50% 이하'},
       {week_no:4,name:'예시종목D',entry_date:'02-02',exit_date:'02-06',capital_start:5296000,capital_end:5241000,ret:-1.04,excess:-0.4,exit_reason:'약화 → 부분 매도 후 정산'}],
-    current:{week_no:5,status:'OPEN',name:'예시종목E',code:'000000',market:'KOSPI',sector:'예시 업종',selected_at:'일요일 20:00',capital:5241000,value:5412000,ret:3.26,avg_cost:51200,stop:48600,
+    current:{week_no:6,status:'OPEN',prob:62,name:'예시종목E',code:'000000',market:'KOSPI',sector:'예시 업종',selected_at:'일요일 20:00',capital:5241000,value:5412000,ret:3.26,avg_cost:51200,stop:48600,
       scores:{fundamental:78,technical:84,momentum:81,total:81},
       thesis:{risk:['예시: 단기 급등으로 이격도 과열 — 첫 매수는 40%로 제한','예시: 업종 내 수급이 한 종목에 쏠려 되돌림 가능'],
         break:['예시: 종가가 20일선 이탈 + 외국인 2일 연속 순매도','예시: 종가 손절가 48,600원 이탈'],
