@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-01",
+  "config": {
+    "start_capital": 5000000,
+    "start_date": "2026-12-06",
+    "universe": "코스피200 + 코스닥150",
+    "select_time": "매주 일요일 20:00 KST",
+    "check_time": "평일 종가 확정 후 (15:40 KST~)",
+    "split": [
+      {"n": 1, "pct": 40, "rule": "월요일 시가~오전, 선정 논거 확인 후 정찰병"},
+      {"n": 2, "pct": 30, "rule": "1차 매수가 위에서 종가 지지 확인 또는 직전 고점 돌파 시"},
+      {"n": 3, "pct": 30, "rule": "거래량 동반 추세 확인(수요일까지) — 미충족 시 생략하고 현금 보유"}
+    ],
+    "capital_rule": "직전 회차 종료 자산 그대로 다음 회차 투입 (500→400이면 400, 600이면 600)"
+  },
+  "account": {
+    "equity": 5000000,
+    "cash": 5000000,
+    "week_no": 0,
+    "status": "WAITING"
+  },
+  "current": null,
+  "history": [],
+  "equity_curve": [
+    {"date": "2026-12-06", "equity": 5000000, "kospi": null}
+  ]
+}

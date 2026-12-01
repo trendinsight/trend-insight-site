@@ -80,6 +80,12 @@
   .nav-links{display:flex;align-items:center;gap:2px;font-size:.92rem;font-weight:600;color:var(--muted);}
   .nav-links > a{white-space:nowrap;padding:8px 10px;border-radius:8px;}
   .nav-links > a:hover{color:var(--navy);background:var(--bg-soft);}
+  .nav-links > a.wtt-link{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:.8rem;color:#fff;background:linear-gradient(90deg,#c93a3a,#4a7ebd);padding:5px 10px;border-radius:999px;margin-right:2px;white-space:nowrap;box-shadow:0 2px 10px rgba(74,126,189,.25);}
+  .nav-links > a.wtt-link:hover{color:#fff;background:linear-gradient(90deg,#b22f2f,#3d6ea8);}
+  .wtt-zo{font-size:.66rem;font-weight:900;background:rgba(255,255,255,.2);border-radius:999px;padding:1px 5px;}
+  @media (min-width:1061px){.nav-cta{display:none !important;}.nav-links > a,.nav-group-btn{padding:8px 5px !important;}}
+  @media (min-width:1061px) and (max-width:1499px){.wtt-zo{display:none;}.nav-links > a.wtt-link{padding:5px 9px;font-size:.76rem;}}
+  @media (max-width:1060px){.nav-links > a.wtt-link{align-self:flex-start;margin:4px 0 6px;font-size:.88rem;padding:8px 14px;}}
   .nav-group{position:relative;}
   .nav-group-btn{display:flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-family:inherit;font-size:.92rem;font-weight:600;color:var(--muted);padding:8px 10px;border-radius:8px;white-space:nowrap;}
   .nav-group-btn:hover,.nav-group.open .nav-group-btn{color:var(--navy);background:var(--bg-soft);}
@@ -468,6 +474,7 @@
       <span><span class="w-red">Trend</span> <span class="w-blue">Insight</span></span>
     </a>
     <nav class="nav-links" id="nav-menu">
+      <a href="weekly-trend-trading.html" class="wtt-link" title="Zero to One — 매주 한 종목, 500만원 실전 운용 기록"><span class="wtt-zo">0→1</span>Weekly Trend Trading</a>
       <a href="skill-map.html" style="color:#0b6bcb;font-weight:800;">🧭 스킬 맵</a>
       <div class="nav-group">
         <button type="button" class="nav-group-btn">온도계 <span class="caret">▾</span></button>
