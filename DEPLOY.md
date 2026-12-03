@@ -43,7 +43,9 @@
 **2026-12-03 저녁**
 
 - 증상: 홈만 옛날 모습으로 열리고 `sw.js`·`site-nav.js`·`gauge.html`·`/data/*.json` 전부 404 (세 번째 같은 유형)
-- 마지막 main 커밋은 정상(`c16deab` digest-index) — 수동 배포가 main 빌드를 덮은 것으로 추정
+- 마지막 main 커밋은 정상(`c16deab` digest-index). 17:58 KST Wrangler 수동 배포(`92afa9dc`)가 main 빌드를 덮음
+- **원인 확정**: PC 예약 작업 `kospi-kosdaq-golden-cross-screen`(주간 골든크로스) 7-5단계가 바탕화면 옛 폴더 `trend-insight-deploy`(파일 61개)에서 `npx wrangler deploy` 실행. 10/8부터 매주 반복, 11/26 사고도 동일
+- 조치: 옛 폴더 `wrangler.toml` 제거(→ `.DISABLED-20261203`), 예약 작업 7-5를 GitHub 커밋 게시로 교체
 - 복구: main 에 새 커밋 푸시(서비스워커 캐시 버전 올림 포함) → Workers Builds 전체 재배포
 
 ## 사고 시 복구 절차
