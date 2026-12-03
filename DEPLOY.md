@@ -40,6 +40,12 @@
 - 원인 추정: 저장소 전체가 없는 곳에서 수동 배포 1회 (같은 유형 재발)
 - 복구: main 에 새 커밋 푸시 → Workers Builds 전체 재배포
 
+**2026-12-03 저녁**
+
+- 증상: 홈만 옛날 모습으로 열리고 `sw.js`·`site-nav.js`·`gauge.html`·`/data/*.json` 전부 404 (세 번째 같은 유형)
+- 마지막 main 커밋은 정상(`c16deab` digest-index) — 수동 배포가 main 빌드를 덮은 것으로 추정
+- 복구: main 에 새 커밋 푸시(서비스워커 캐시 버전 올림 포함) → Workers Builds 전체 재배포
+
 ## 사고 시 복구 절차
 
 1. Cloudflare 대시보드 > Compute(Workers) > `trend-insight-site` > **배포** 탭
