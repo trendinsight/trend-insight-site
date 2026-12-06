@@ -252,7 +252,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     var kcum=kb.length>1?(kb[kb.length-1].kospi/kb[0].kospi-1)*100:null;
     var ext=H.filter(function(h){return h.extended;}).length;
     document.getElementById('kpis').innerHTML=
-      '<div class="kpi main"><div class="l">현재 자산 (다음 회차 투입금)</div><div class="v">'+man(eq)+'</div><div class="s">시작 '+man(start)+'</div></div>'+
+      '<div class="kpi main"><div class="l">현재 자산 (현금+평가금)</div><div class="v">'+man(eq)+'</div><div class="s">시작 '+man(start)+'</div></div>'+
       '<div class="kpi"><div class="l">누적 수익률</div><div class="v">'+pct(cum)+'</div><div class="s">코스피 대비 '+(kcum==null?'—':pct(cum-kcum))+'</div></div>'+
       '<div class="kpi"><div class="l">승률</div><div class="v">'+(n?Math.round(wins/n*100)+'%':'—')+'</div><div class="s">'+wins+'승 '+(n-wins)+'패 · 매수 '+n+'회 · 쉰 주 '+SK+'회'+(SK?' (쉰 판단 적중 '+skOk+'/'+SK+')':'')+'</div></div>'+
       '<div class="kpi"><div class="l">회차 평균 수익률</div><div class="v">'+pct(avg)+'</div><div class="s">최대 낙폭 '+pct(mdd)+' · 연장 '+ext+'회</div></div>';
@@ -371,24 +371,29 @@ td.num,th.num{text-align:right;white-space:nowrap}
   }
 
   /* 레이아웃 미리보기 전용 예시 — 실제 기록이 아님 */
-  var DEMO={updated:'예시',config:{start_capital:5000000,start_date:'예시',select_time:'매주 일요일 20:00'},
-    account:{equity:5412000},
-    equity_curve:[{date:'2026-01-04',equity:5000000,kospi:100},{date:'2026-01-11',equity:5185000,kospi:101.2},{date:'2026-01-18',equity:5032000,kospi:100.4},{date:'2026-01-25',equity:5296000,kospi:102.1},{date:'2026-02-01',equity:5241000,kospi:101.5},{date:'2026-02-08',equity:5412000,kospi:102.8}],
+  var DEMO={updated:'예시',config:{start_capital:10000000,start_date:'예시',select_time:'매주 일요일 20:00',slots:3,max_weeks:6},
+    account:{equity:10824000,cash:4210000},
+    equity_curve:[{date:'2026-01-04',equity:10000000,kospi:100},{date:'2026-01-11',equity:10370000,kospi:101.2},{date:'2026-01-18',equity:10064000,kospi:100.4},{date:'2026-01-25',equity:10592000,kospi:102.1},{date:'2026-02-01',equity:10482000,kospi:101.5},{date:'2026-02-08',equity:10824000,kospi:102.8}],
     history:[
-      {week_no:1,name:'예시종목A',entry_date:'01-05',exit_date:'01-09',capital_start:5000000,capital_end:5185000,ret:3.7,excess:2.5,exit_reason:'금요일 정산'},
-      {week_no:2,name:'예시종목B',entry_date:'01-12',exit_date:'01-14',capital_start:5185000,capital_end:5032000,ret:-2.95,excess:-2.2,exit_reason:'논거 훼손 손절',lesson:'2차 매수 전 거래량 확인 규칙을 지켰다면 손실 절반'},
-      {week_no:3,name:'예시종목C',entry_date:'01-19',exit_date:'01-30',capital_start:5032000,capital_end:5296000,ret:5.25,excess:3.4,exit_reason:'트레일링 스탑',extended:true},
-      {week_no:5,skipped:true,prob:46,top_name:'예시종목F',top_ret:-3.1,entry_date:'02-09',exit_date:'02-13',capital_start:5241000,capital_end:5241000,ret:0,excess:1.8,exit_reason:'확률 50% 이하'},
-      {week_no:4,name:'예시종목D',entry_date:'02-02',exit_date:'02-06',capital_start:5296000,capital_end:5241000,ret:-1.04,excess:-0.4,exit_reason:'약화 → 부분 매도 후 정산'}],
-    current:{week_no:6,status:'OPEN',prob:62,name:'예시종목E',code:'000000',market:'KOSPI',sector:'예시 업종',selected_at:'일요일 20:00',capital:5241000,value:5412000,ret:3.26,avg_cost:51200,stop:48600,
-      scores:{fundamental:78,technical:84,momentum:81,total:81},
-      thesis:{risk:['예시: 단기 급등으로 이격도 과열 — 첫 매수는 40%로 제한','예시: 업종 내 수급이 한 종목에 쏠려 되돌림 가능'],
-        break:['예시: 종가가 20일선 이탈 + 외국인 2일 연속 순매도','예시: 종가 손절가 48,600원 이탈'],
-        fundamental:['예시: 다음 분기 영업이익 컨센서스 상향 중','예시: 동종 대비 PER 할인'],
-        technical:['예시: 52주 신고가 돌파 + 거래량 2배','예시: 위쪽 매물대 얇음'],
-        secret:'예시: 시장은 일회성으로 보지만 수주가 반복될 구조라는 판단'},
-      tranches:[{n:1,pct:40,rule:'월 시가~오전 정찰',price:50800,qty:41,status:'filled',date:'월'},{n:2,pct:30,rule:'종가 지지 확인',price:51600,qty:30,status:'filled',date:'화'},{n:3,pct:30,rule:'거래량 동반 추세 확인',price:null,qty:null,status:'planned'}],
-      checks:[{date:'월',close:51000,ret:0.39,thesis:'INTACT',action:'BUY',note:'1차 체결'},{date:'화',close:51900,ret:1.37,thesis:'INTACT',action:'ADD',note:'2차 체결'},{date:'수',close:52860,ret:3.26,thesis:'INTACT',action:'HOLD',note:'3차 조건 대기'}]}};
+      {week_no:1,name:'예시종목A',entry_date:'01-05',exit_date:'01-09',weeks:1,capital_start:2000000,capital_end:2074000,ret:3.7,excess:2.5,exit_reason:'금요일 정산'},
+      {week_no:2,name:'예시종목B',entry_date:'01-12',exit_date:'01-14',weeks:1,capital_start:2074000,capital_end:2012800,ret:-2.95,excess:-2.2,exit_reason:'수요일 시간 손절',lesson:'화요일 상대강도 꼴찌였을 때 축소 규칙을 먼저 봤어야'},
+      {week_no:3,name:'예시종목C',entry_date:'01-19',exit_date:'01-30',weeks:2,capital_start:2012000,capital_end:2117600,ret:5.25,excess:3.4,exit_reason:'연장 후 트레일링 스탑',extended:true},
+      {week_no:5,skipped:true,prob:46,top_name:'예시종목F',top_ret:-3.1,entry_date:'02-09',exit_date:'02-13',capital_start:10482000,capital_end:10482000,ret:0,excess:1.8,exit_reason:'확률 50% 이하'}],
+    positions:[
+      {name:'예시종목E',code:'000000',market:'KOSPI',sector:'예시 업종',entry_date:'2026-02-02',week_in_hold:2,status:'EXTENDED',prob:62,capital:4180000,value:4316000,ret:3.26,avg_cost:51200,stop:48600,
+        scores:{fundamental:78,technical:84,momentum:81,total:81},
+        thesis:{risk:['예시: 단기 급등으로 이격도 과열 — 1차는 자산의 20%로 제한','예시: 업종 내 수급이 한 종목에 쏠려 되돌림 가능'],
+          break:['예시: 종가가 20일선 이탈 + 외국인 2일 연속 순매도','예시: 종가 손절가 48,600원 이탈'],
+          fundamental:['예시: 다음 분기 영업이익 컨센서스 상향 중','예시: 동종 대비 PER 할인'],
+          technical:['예시: 52주 신고가 돌파 + 거래량 2배','예시: 위쪽 매물대 얇음'],
+          secret:'예시: 시장은 일회성으로 보지만 수주가 반복될 구조라는 판단'},
+        tranches:[{n:1,pct:20,rule:'월 시가 1차',price:50800,qty:41,status:'filled',date:'월'},{n:2,pct:20,rule:'화 상대강도 1위 추가',price:51600,qty:40,status:'filled',date:'화'}],
+        checks:[{date:'월',close:51000,ret:0.39,thesis:'INTACT',action:'BUY',note:'1차 체결'},{date:'화',close:51900,ret:1.37,thesis:'INTACT',action:'ADD',note:'상대강도 1위 +20%'},{date:'금',close:52860,ret:3.26,thesis:'INTACT',action:'HOLD',note:'연장 2/6주'}]},
+      {name:'예시종목G',code:'000001',market:'KOSDAQ',sector:'예시 업종2',entry_date:'2026-02-09',week_in_hold:1,status:'OPEN',prob:54,capital:2160000,value:2128000,ret:-1.48,avg_cost:30200,stop:28300,
+        scores:{fundamental:70,technical:72,momentum:76,total:74},
+        thesis:{risk:['예시: 코스닥 변동성 — 하루 ±6% 흔함'],break:['예시: 종가 28,300원 이탈'],fundamental:['예시: 수주 잔고 증가'],technical:['예시: 박스 상단 돌파 시도']},
+        tranches:[{n:1,pct:20,rule:'월 시가 1차',price:30200,qty:71,status:'filled',date:'월'},{n:2,pct:20,rule:'화 상대강도 2위 — 점수 마이너스, 수요일 재판정',price:null,qty:null,status:'planned'}],
+        checks:[{date:'월',close:29760,ret:-1.48,thesis:'INTACT',action:'HOLD',note:'수요일 진입가 회복 여부 확인'}]}]};
 
   function load(){
     fetch('/data/weekly-trend-trading.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json();})
