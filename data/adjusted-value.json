@@ -1,5 +1,315 @@
 [
  {
+  "date": "2026-12-06",
+  "code": "018880",
+  "name": "한온시스템",
+  "market": "코스피",
+  "price": 3530,
+  "base": {
+   "value": 4766.0,
+   "source": "broker",
+   "detail": "최근 6개월 전체 증권사 목표주가 평균 4,766원(뉴스핌 리포트브리핑 2026-12-03 기준, 7월 4,179원 대비 +14%) · 최근 개별: 한화5,100(12/3)/미래에셋4,600(11/6, 매수 상향)/KB4,400(11/9, 3,700→상향)/하나3,900(8/3) · 최고 키움6,500, 최저 메리츠3,500"
+  },
+  "vars": [
+   {
+    "id": "next_q_earnings",
+    "name": "다음분기 예상실적",
+    "group": "실적·성장",
+    "w": 3.0,
+    "verdict": "0",
+    "basis": "판정 없음(중립 처리)",
+    "auto": false,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "eps_growth",
+    "name": "EPS 성장률",
+    "group": "실적·성장",
+    "w": 3.0,
+    "verdict": "P",
+    "basis": "흑자전환 예상 (후행 -216 -> 컨센 133)",
+    "auto": true,
+    "selected": true,
+    "contrib": 3.0
+   },
+   {
+    "id": "revenue_growth",
+    "name": "매출성장률·지속성",
+    "group": "실적·성장",
+    "w": 3.0,
+    "verdict": "N",
+    "basis": "3Q26 매출 2조6,569억(-1.8% YoY, -7.6% QoQ) — 국내 고객사 생산차질·원화강세 영향. 하나증권 '상반기 매출 +2.7%도 환율 제외 시 더 낮음'",
+    "auto": false,
+    "selected": true,
+    "contrib": -3.0
+   },
+   {
+    "id": "opm_trend",
+    "name": "영업이익률 추이",
+    "group": "실적·성장",
+    "w": 3.0,
+    "verdict": "P",
+    "basis": "3Q26 OP 1,206억(+26.6% YoY), OPM 4.5%. 누적 원가율 89.1%로 연간 목표 89.5% 하회 — 7월 컨센서스 이후 새로 확인된 개선",
+    "auto": false,
+    "selected": true,
+    "contrib": 3.0
+   },
+   {
+    "id": "roe",
+    "name": "ROE",
+    "group": "실적·성장",
+    "w": 3.0,
+    "verdict": "N",
+    "basis": "예상ROE 3.8% (컨센EPS/BPS)",
+    "auto": true,
+    "selected": true,
+    "contrib": -3.0
+   },
+   {
+    "id": "fcf",
+    "name": "FCF 창출력",
+    "group": "재무·주주환원",
+    "w": 1.5,
+    "verdict": "P",
+    "basis": "3Q26 누적 FCF 4,030억·영업CF 6,254억 순유입(전년 동기 FCF -3,577억) — 나이스신평. 단 CAPEX/감가상각 50%대라 지속성은 점검 필요(하나증권)",
+    "auto": false,
+    "selected": true,
+    "contrib": 1.5
+   },
+   {
+    "id": "debt_ratio",
+    "name": "부채비율·이자보상배율",
+    "group": "재무·주주환원",
+    "w": 1.5,
+    "verdict": "0",
+    "basis": "총차입금 3.52조로 2024년 말 대비 1조↓(개선)이나 3Q26 순손실 1,422억 발생 — 영업외 부담 잔존, 상쇄해 중립",
+    "auto": false,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "dividend",
+    "name": "배당성향·주주환원",
+    "group": "재무·주주환원",
+    "w": 1.5,
+    "verdict": "0",
+    "basis": "배당 데이터 부족",
+    "auto": true,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "asset_value",
+    "name": "유·무형 자산가치",
+    "group": "재무·주주환원",
+    "w": 1.5,
+    "verdict": "P",
+    "basis": "주가 3,530원으로 PBR 0.9배 내외 — 순자산 하회 구간 지속",
+    "auto": false,
+    "selected": true,
+    "contrib": 1.5
+   },
+   {
+    "id": "cb_issue",
+    "name": "CB/BW 발행",
+    "group": "이벤트·공시",
+    "w": 3.0,
+    "verdict": "0",
+    "basis": "판정 없음(중립 처리)",
+    "auto": false,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "bonus_issue",
+    "name": "무상증자",
+    "group": "이벤트·공시",
+    "w": 3.0,
+    "verdict": "0",
+    "basis": "판정 없음(중립 처리)",
+    "auto": false,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "positive_disclosure",
+    "name": "호재성 공시",
+    "group": "이벤트·공시",
+    "w": 3.0,
+    "verdict": "0",
+    "basis": "판정 없음(중립 처리)",
+    "auto": false,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "owner_governance",
+    "name": "최대주주 지분율·지배구조",
+    "group": "이벤트·공시",
+    "w": 1.5,
+    "verdict": "P",
+    "basis": "최대주주 한국타이어 54.77%, 2025.12 유상증자 배정분 100% 청약 — 책임경영 유지",
+    "auto": false,
+    "selected": true,
+    "contrib": 1.5
+   },
+   {
+    "id": "industry_trend",
+    "name": "산업 동향",
+    "group": "산업·경쟁",
+    "w": 3.0,
+    "verdict": "P",
+    "basis": "xEV 매출비중 2Q 31%→3Q 33%, 유럽 전기차 수요 증가로 주요 고객사향 전동화 공급 확대",
+    "auto": false,
+    "selected": true,
+    "contrib": 3.0
+   },
+   {
+    "id": "competitive_edge",
+    "name": "경쟁사 대비 강점 우월성",
+    "group": "산업·경쟁",
+    "w": 3.0,
+    "verdict": "0",
+    "basis": "원가 경쟁력은 개선됐으나 덴소·발레오 대비 수익성 열위 지속. ESS·데이터센터 열관리는 추진 단계(수주 공시 없음)",
+    "auto": false,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "competition_share",
+    "name": "경쟁강도·시장점유율 변화",
+    "group": "산업·경쟁",
+    "w": 1.5,
+    "verdict": "N",
+    "basis": "매출 48% 차지하는 현대차그룹 계열 현대위아가 열관리 사업 진출 선언 — 장기 점유율 리스크(KB증권)",
+    "auto": false,
+    "selected": true,
+    "contrib": -1.5
+   },
+   {
+    "id": "orderbook",
+    "name": "전방산업·수주잔고",
+    "group": "산업·경쟁",
+    "w": 3.0,
+    "verdict": "N",
+    "basis": "신규 수주 3년째 하향 추세(하나증권 26.8.3) — 외형 성장 가시성 제한",
+    "auto": false,
+    "selected": true,
+    "contrib": -3.0
+   },
+   {
+    "id": "regulation",
+    "name": "규제·정책 환경",
+    "group": "산업·경쟁",
+    "w": 1.5,
+    "verdict": "0",
+    "basis": "미 '과잉생산 관세'(26.11) 발표에도 한국 15% 상한 유지 — 7월 대비 불확실성 완화, 부담 자체는 지속해 중립",
+    "auto": false,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "per_band",
+    "name": "시장부여 PER 역사적 밴드",
+    "group": "밸류·수급·기술",
+    "w": 1.5,
+    "verdict": "N",
+    "basis": "컨센PER 26.5배 — 밴드 상단권 (52주 위치 24%)",
+    "auto": true,
+    "selected": true,
+    "contrib": -1.5
+   },
+   {
+    "id": "float_structure",
+    "name": "유통주식수·수급구조",
+    "group": "밸류·수급·기술",
+    "w": 1.5,
+    "verdict": "N",
+    "basis": "유상증자 신주 물량 + 2대주주 한앤컴퍼니 잔여지분 — 일부(5.7%)는 2027.1.11부터 주당 5,200원 풋옵션, 오버행 변수(한국투자증권)",
+    "auto": false,
+    "selected": true,
+    "contrib": -1.5
+   },
+   {
+    "id": "volume",
+    "name": "거래량",
+    "group": "밸류·수급·기술",
+    "w": 1.5,
+    "verdict": "0",
+    "basis": "거래량 비율 0.8배 — 특이 없음",
+    "auto": true,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "tech_rebound",
+    "name": "차트 기술적 반등 시점",
+    "group": "밸류·수급·기술",
+    "w": 1.5,
+    "verdict": "0",
+    "basis": "중립 (RSI 67.1)",
+    "auto": true,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "rates",
+    "name": "금리",
+    "group": "거시",
+    "w": 1.5,
+    "verdict": "N",
+    "basis": "한은 11/26 기준금리 3.25%로 0.25%p 추가 인상 — 3.5조 차입 구조에 이자비용 역풍",
+    "auto": false,
+    "selected": true,
+    "contrib": -1.5
+   },
+   {
+    "id": "fx",
+    "name": "환율",
+    "group": "거시",
+    "w": 1.5,
+    "verdict": "N",
+    "basis": "원/달러 12/3 1,321원(2년2개월 최저), 7월 1,470원대 대비 급락 — 회사도 3Q 매출 감소 요인으로 환율 언급, 해외매출 환산 불리",
+    "auto": false,
+    "selected": true,
+    "contrib": -1.5
+   },
+   {
+    "id": "market_regime",
+    "name": "시장 국면·유동성",
+    "group": "거시",
+    "w": 1.5,
+    "verdict": "0",
+    "basis": "KOSPI 혼조 국면",
+    "auto": true,
+    "selected": false,
+    "contrib": 0.0
+   },
+   {
+    "id": "inflation",
+    "name": "인플레이션·원자재",
+    "group": "거시",
+    "w": 1.5,
+    "verdict": "N",
+    "basis": "KB증권 3Q 리뷰 '원가 인플레이션을 잠재운 자구노력' — 원재료 인플레 압력은 존재, 자구노력으로 상쇄 중",
+    "auto": false,
+    "selected": true,
+    "contrib": -1.5
+   }
+  ],
+  "adj_pct": -4.5,
+  "adjusted": 4550.0,
+  "upside_pct": 28.9,
+  "cap": 25.0,
+  "entry": {
+   "verdict": "NO_SETUP",
+   "pivot": 3770,
+   "stop": 3190,
+   "note": "12/1 거래량 4.5배 동반 11월 박스(2,820~3,230) 상단 돌파 후 3,770 고점→3,530 눌림. MA5/20/60 회복(정배열 2/4)·MACD 시그널 상회했으나 MA120(3,590)·일목 구름(3,625~3,710) 아래라 추세 템플릿 미통과. N(ATR20)=172원 → 2N 손절 3,190원(박스 상단 3,230 하회). 재점검 트리거: 구름 상단 3,710 회복 후 3,770 거래량 동반 돌파"
+  }
+ },
+ {
   "date": "2026-12-05",
   "code": "222800",
   "name": "심텍",
