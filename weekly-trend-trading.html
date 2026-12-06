@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weekly Trend Trading | Trend Insight</title>
-<meta name="description" content="Zero to One — 매주 일요일 한 종목을 골라 500만원으로 일주일 운용하고, 성과를 복리로 쌓아가는 Trend Insight의 실전 트랙레코드">
+<meta name="description" content="Zero to One — 1,000만원으로 3개 슬롯을 굴리며 매주 빈 슬롯만 채우고(종목당 최대 6주), 성과를 복리로 쌓아가는 Trend Insight의 실전 트랙레코드">
 <meta name="theme-color" content="#08111f">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -147,15 +147,15 @@ td.num,th.num{text-align:right;white-space:nowrap}
 <div class="wrap">
   <section class="hero">
     <div class="zo"><span class="z">0</span><span class="arr">━━▶</span><span class="o">1</span></div>
-    <h1><span>Weekly Trend Trading</span> — 매주 한 종목, 한 번의 확신</h1>
-    <p class="lead">매주 일요일 저녁, 기본적 분석과 기술적 분석을 겹쳐 다음 한 주 모멘텀이 가장 강할 단 한 종목을 고릅니다. 이길 확률이 50%를 넘지 않으면 그 주는 쉽니다. 산다면 500만원으로 시작해 3번에 나눠 사고, 매일 종가에 논거를 점검하며, 결과는 그대로 다음 주 자본이 됩니다. 수익도 손실도 지우지 않고 쌓아갑니다.</p>
+    <h1><span>Weekly Trend Trading</span> — 3슬롯 롤링, 확률이 넘을 때만</h1>
+    <p class="lead">가상 자본 1,000만원으로 3개 슬롯을 동시에 운용합니다. 매주 일요일 저녁, 코스피200·코스닥150 안에서 기본적·기술적·수급 분석을 겹쳐 빈 슬롯 수만큼만 고르고, 다음 한 주 상승 확률이 50%를 넘지 않으면 그 슬롯은 현금으로 비워 둡니다. 새 종목은 자산의 20%로 월요일 시가에 들어가고, 화·수 상대강도에 따라 더 사거나 줄이며, 한 종목은 최대 6주까지만 보유합니다.</p>
     <div class="quote">"남들이 동의하지 않는, 당신만 아는 중요한 진실은 무엇인가?" — Peter Thiel, <i>Zero to One</i></div>
     <div><span class="status-pill" id="status"><span class="dot"></span><span>불러오는 중…</span></span></div>
     <div class="demo-banner" id="demo-banner">⚠ 지금 보시는 화면은 레이아웃 미리보기용 <u>예시 데이터</u>입니다. 실제 매매 기록이 아닙니다. <a href="#" id="demo-off" style="text-decoration:underline">실제 데이터로 돌아가기</a></div>
   </section>
 
   <div class="prin">
-    <div><b><i>01</i>분산 대신 집중</b><span>10개를 대충 보는 대신 1개를 깊이 봅니다. 한 주의 모든 분석력을 한 종목에 씁니다.</span></div>
+    <div><b><i>01</i>세 칸만, 깊게</b><span>동시에 최대 3종목·같은 업종 1종목만 둡니다. 강한 종목에 더 싣고, 약한 종목은 빨리 비웁니다.</span></div>
     <div><b><i>02</i>나만의 비밀</b><span>컨센서스와 다른 논거가 있을 때만 삽니다. 논거가 깨지면 미련 없이 줄이거나 나옵니다.</span></div>
     <div><b><i>03</i>복제할 수 없는 기록</b><span>매주 결과가 다음 주 자본이 됩니다. 시간이 쌓일수록 누구도 베낄 수 없는 트랙레코드가 됩니다.</span></div>
   </div>
@@ -166,10 +166,10 @@ td.num,th.num{text-align:right;white-space:nowrap}
   </section>
 
   <section class="sec">
-    <h2>📈 자산 곡선 <small>시작 500만원 · 회차 종료 자산 기준</small></h2>
+    <h2>📈 자산 곡선 <small>시작 1,000만원 · 주간 자산 기준</small></h2>
     <div class="card">
       <svg id="chart" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-label="자산 곡선"></svg>
-      <div class="legend"><span><i style="background:linear-gradient(90deg,#ff6b6b,#6fa8ff)"></i>Weekly Trend Trading 자산</span><span><i style="background:#5f7394"></i>코스피 (같은 기간, 500만원 환산)</span><span><i style="background:#3a4f78"></i>원금 500만원</span></div>
+      <div class="legend"><span><i style="background:linear-gradient(90deg,#ff6b6b,#6fa8ff)"></i>Weekly Trend Trading 자산</span><span><i style="background:#5f7394"></i>코스피 (같은 기간, 원금 환산)</span><span><i style="background:#3a4f78"></i>원금 1,000만원</span></div>
     </div>
   </section>
 
@@ -177,32 +177,32 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <h2>🔁 한 주의 사이클 <small id="cycle-note"></small></h2>
     <div class="cycle" id="cycle">
       <div class="step" data-k="collect"><div class="d">토~일 오후</div><b>데이터 수집</b><span>시장 게이트 · 수급 · 업종 · 실적 · 공시 · 차트</span></div>
-      <div class="step" data-k="select"><div class="d">일요일 20:00</div><b>한 종목 선정</b><span>기본 × 기술 × 모멘텀 채점 → 1위 한 종목 · 상승 확률 50% 이하면 쉼</span></div>
-      <div class="step" data-k="buy"><div class="d">월~수</div><b>3분할 매수</b><span>40% 정찰 → 30% 지지·돌파 확인 → 30% 추세 확인</span></div>
+      <div class="step" data-k="select"><div class="d">일요일 20:00</div><b>빈 슬롯 선정</b><span>기본 35 · 기술 35 · 모멘텀·수급 30 채점 → 빈 슬롯 수만큼 · 확률 50% 이하면 비워 둠</span></div>
+      <div class="step" data-k="buy"><div class="d">월~수</div><b>진입·재배분</b><span>월 시가 20% → 화 상대강도 1위 +20% · 꼴찌 축소 → 수 진입가 미회복 시 시간 손절</span></div>
       <div class="step" data-k="check"><div class="d">매일 종가</div><b>논거 점검</b><span>유지 · 약화 → 부분 매도 · 훼손 → 손절</span></div>
-      <div class="step" data-k="judge"><div class="d">금요일 종가</div><b>정산 or 연장</b><span>힘이 남았으면 연장 보유, 아니면 정산 → 다음 주 자본</span></div>
+      <div class="step" data-k="judge"><div class="d">금요일 종가</div><b>정산 or 연장</b><span>힘이 남았으면 연장(최대 6주), 아니면 정산 → 빈 슬롯</span></div>
     </div>
   </section>
 
   <section class="sec">
-    <h2>🎯 이번 회차 <small id="pos-sub"></small></h2>
+    <h2>🎯 보유 슬롯 <small id="pos-sub"></small></h2>
     <div class="card" id="current"></div>
   </section>
 
   <section class="sec">
-    <h2>🗂️ 회차별 기록 <small>매도 완료된 회차 · 최신순</small></h2>
+    <h2>🗂️ 정산 기록 <small>정산된 종목 · 쉰 슬롯 · 최신순</small></h2>
     <div class="card tw" id="history"></div>
   </section>
 
   <section class="sec">
     <h2>📜 운용 규칙</h2>
     <div class="rules">
-      <div class="rule"><b><em>①</em>한 주에 한 종목</b><p>코스피200 + 코스닥150 안에서, 기본적 분석(실적·밸류·업황)과 기술적 분석(추세·수급·거래량·매물대)이 동시에 가리키는 종목 하나만 고릅니다. 시장 게이트가 위험이면 그 주는 쉬고 현금으로 기록합니다.</p></div>
-      <div class="rule key"><b><em>⑦</em>확률이 50% 이하면 쉰다</b><p>매주 선정한 1위 종목이 다음 한 주에 오를 확률을 숫자로 추정합니다 (시장 국면 기본 확률 + 종목 점수 보정 + 같은 조건에서의 과거 주간 상승 비율). <b style="color:#ffd27a">50% 이하이면 매수하지 않고 그 주를 건너뜁니다.</b> 하락장에서도 억지로 사지 않습니다. 쉰 주는 자본이 그대로 유지되고, 그때 1위였던 종목이 실제로 어떻게 움직였는지도 함께 기록해 "쉰 판단"이 옳았는지 검증합니다.</p><div class="tr"><span>50% 초과<br>3분할 매수</span><span>50% 이하<br>건너뜀 · 현금 유지</span><span>시장 게이트 위험<br>건너뜀</span></div></div>
-      <div class="rule"><b><em>②</em>3번에 나눠 산다</b><p>한 번에 다 사지 않습니다. 시장이 논거를 확인해 줄 때만 더 삽니다. 확인이 안 되면 3차는 생략합니다.</p><div class="tr"><span>1차 40%<br>정찰</span><span>2차 30%<br>지지·돌파</span><span>3차 30%<br>추세 확인</span></div></div>
-      <div class="rule"><b><em>③</em>매일 종가에 논거 점검</b><p>선정할 때 적은 '논거 훼손 조건'을 매일 종가로 확인합니다. 약화되면 부분 매도, 훼손되거나 손절가를 종가로 이탈하면 전량 매도합니다. 장중 흔들림이 아니라 종가로 판단합니다.</p></div>
-      <div class="rule"><b><em>④</em>힘이 남으면 더 탄다</b><p>금요일 종가에 추세·수급·상대강도가 살아 있으면 정산하지 않고 연장 보유합니다. 손절가는 트레일링으로 끌어올려 수익을 지키면서 늘립니다. 연장 중에는 새 종목을 고르지 않습니다.</p></div>
-      <div class="rule"><b><em>⑤</em>자본은 결과 그대로</b><p>500만원이 400만원이 되면 다음 주는 400만원, 600만원이 되면 600만원으로 운용합니다. 추가 입금도 출금도 없이 결과를 그대로 다음 회차로 넘깁니다.</p></div>
+      <div class="rule"><b><em>①</em>3슬롯 · 같은 업종 1종목</b><p>코스피200 + 코스닥150 구성종목(매주 새 명단) 안에서만 고릅니다. 동시에 최대 3종목, 같은 업종(KRX 업종) 2종목은 함께 들지 않습니다. 시장 게이트가 위험(RED)이면 그 주 신규는 쉬고 빈 슬롯은 현금으로 둡니다.</p></div>
+      <div class="rule key"><b><em>⑦</em>확률이 50% 이하면 쉰다</b><p>매주 후보 종목마다 다음 한 주에 오를 확률을 숫자로 추정합니다 (시장 국면 기본 확률 + 종목 점수 보정 + 같은 조건에서의 과거 주간 상승 비율). <b style="color:#ffd27a">50% 이하이면 매수하지 않고 그 주를 건너뜁니다.</b> 하락장에서도 억지로 사지 않습니다. 쉰 주는 자본이 그대로 유지되고, 그때 1위였던 종목이 실제로 어떻게 움직였는지도 함께 기록해 "쉰 판단"이 옳았는지 검증합니다.</p><div class="tr"><span>50% 초과<br>20% 진입</span><span>50% 이하<br>건너뜀 · 현금 유지</span><span>시장 게이트 위험<br>건너뜀</span></div></div>
+      <div class="rule"><b><em>②</em>20%로 들어가 강한 쪽에 싣는다</b><p>신규 1차는 그 시점 자산의 20%를 월요일 시가에. 화요일 종가에 진입 첫 주 종목들을 코스피 대비 초과수익 50% + 외국인·기관 2일 순매수 30% + 거래량 질 20%로 채점해 1위에 +20%, 2위는 점수가 플러스일 때만 +20%(아니면 수요일 재판정). 한 종목은 자산의 40%까지.</p><div class="tr"><span>월 시가<br>1차 20%</span><span>화 종가<br>1위 +20%</span><span>수 종가<br>시간 손절</span></div></div>
+      <div class="rule"><b><em>③</em>약한 종목은 빨리 비운다</b><p>꼴찌는 코스피보다 약하고(상대강도 마이너스) 수급도 빠질 때만 50% 줄이고, 수요일에도 나아지지 않으면 전량 정리합니다. 진입 첫 주 수요일 종가가 진입가를 회복하지 못하면 손절가에 닿지 않아도 정리합니다(시간 손절). 손절가 종가 이탈·논거 훼손은 요일과 무관하게 전량입니다.</p></div>
+      <div class="rule"><b><em>④</em>힘이 남으면 최대 6주</b><p>금요일 종가에 5일선 위·주간 초과수익 플러스·외국인 또는 기관 순매수·논거 유지가 모두 맞으면 연장합니다. 손절가는 끌어올립니다. 진입 주 포함 6주차 금요일 종가에는 무조건 정산합니다.</p></div>
+      <div class="rule"><b><em>⑤</em>자본은 결과 그대로</b><p>1,000만원에서 시작해 결과가 그대로 다음 진입 금액의 기준(자산의 20%)이 됩니다. 추가 입금도 출금도 없이 결과를 그대로 다음 회차로 넘깁니다.</p></div>
       <div class="rule"><b><em>⑥</em>지우지 않는다</b><p>모든 회차의 선정 이유, 매수·매도 가격, 결과와 교훈을 그대로 남깁니다. 실패한 회차도 기록입니다. 이 기록이 Trend Insight만의 해자입니다.</p></div>
     </div>
   </section>
@@ -224,14 +224,17 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
   function render(D,demo){
     document.getElementById('demo-banner').style.display=demo?'block':'none';
-    var C=D.config||{},A=D.account||{},H=D.history||[],cur=D.current;
-    var start=+C.start_capital||5000000,eq=+A.equity||start;
+    var C=D.config||{},A=D.account||{},H=D.history||[],cur=D.current,W=D.week||null;
+    var POS=(D.positions||[]).filter(function(p){return p&&p.status!=='CLOSED';});
+    if(D.positions&&!cur){cur=W&&W.skip?Object.assign({status:'SKIPPED'},W.skip,{week_no:W.week_no,gate:W.gate,capital:A.equity}):null;}
+    var start=+C.start_capital||10000000,eq=+A.equity||start;
     document.getElementById('asof').textContent='기준일 '+(D.updated||'—');
 
     // status
-    var st=document.getElementById('status'),live=cur&&cur.status&&cur.status!=='CLOSED'&&cur.status!=='SKIPPED';
+    var st=document.getElementById('status'),live=POS.length>0||(cur&&cur.status&&cur.status!=='CLOSED'&&cur.status!=='SKIPPED'&&!D.positions);
     var label;
-    if(cur&&cur.status==='SKIPPED')label=(cur.week_no?cur.week_no+'회차 ':'')+'건너뜀 · 상승 확률 '+esc(cur.prob)+'% (50% 이하)';
+    if(D.positions){var ns=(+C.slots||3);label='보유 '+POS.length+'/'+ns+' 슬롯'+(POS.length?' · '+POS.map(function(p){return esc(p.name)+' '+esc(p.week_in_hold||1)+'/'+esc(C.max_weeks||6)+'주';}).join(' · '):'')+(W&&W.skip?' · '+esc(W.week_no||'')+'주차 신규 쉼 (상승 확률 '+esc(W.skip.prob)+'%)':'');}
+    else if(cur&&cur.status==='SKIPPED')label=(cur.week_no?cur.week_no+'회차 ':'')+'건너뜀 · 상승 확률 '+esc(cur.prob)+'% (50% 이하)';
     else if(live)label=(cur.extended?'연장 보유 중':cur.week_no+'회차 운용 중')+' · '+esc(cur.name);
     else if(!H.length)label='첫 회차 대기 · '+esc(C.start_date||'')+' (일) 20:00 선정';
     else label='다음 회차 선정 대기 · 일요일 20:00';
@@ -255,8 +258,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
       '<div class="kpi"><div class="l">회차 평균 수익률</div><div class="v">'+pct(avg)+'</div><div class="s">최대 낙폭 '+pct(mdd)+' · 연장 '+ext+'회</div></div>';
 
     chart(curve,start);
-    cycle(cur);
-    current(cur,C);
+    cycle(POS.length?POS[0]:cur);
+    if(D.positions)slots(POS,cur,C,A);else current(cur,C);
     history(H);
   }
 
@@ -300,7 +303,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     var box=document.getElementById('current'),sub=document.getElementById('pos-sub');
     if(!c||c.status==='CLOSED'){
       sub.textContent='';
-      box.innerHTML='<div class="empty"><div class="big">아직 선정된 종목이 없습니다</div>'+esc(C.select_time||'매주 일요일 20:00')+'에 한 종목이 선정되어 이곳에 올라옵니다.<br>선정 이유는 <b style="color:#ff9a9e">리스크·반론부터</b> 적고, 그다음 기본적·기술적 논거와 논거 훼손 조건을 함께 기록합니다.</div>';
+      box.innerHTML='<div class="empty"><div class="big">아직 선정된 종목이 없습니다</div>'+esc(C.select_time||'매주 일요일 20:00')+'에 빈 슬롯만큼 선정되어 이곳에 올라옵니다.<br>선정 이유는 <b style="color:#ff9a9e">리스크·반론부터</b> 적고, 그다음 기본적·기술적 논거와 논거 훼손 조건을 함께 기록합니다.</div>';
       return;
     }
     if(c.status==='SKIPPED'){
@@ -308,8 +311,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
       var pr=+c.prob,col=pr>=45?'#ffd27a':'#9cc7ff';
       var rs=c.skip_reason||[];if(typeof rs==='string')rs=[rs];
       box.innerHTML='<div class="skip-card"><div class="gauge" style="background:conic-gradient('+col+' '+(pr*3.6)+'deg,#1c2d4a 0);"><div style="background:var(--card);width:96px;height:96px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center">'+esc(c.prob)+'%<small>상승 확률</small></div></div>'+
-        '<div><div class="pos-name" style="font-size:1.4rem">이번 주는 쉽니다</div><div class="badges"><span class="bdg SKIP">건너뜀 · 현금 '+man(c.capital)+' 유지</span>'+(c.gate?'<span class="bdg">시장 게이트 '+esc(c.gate)+'</span>':'')+'</div>'+
-        '<p style="color:#c8d3e6;font-size:.9rem;margin-top:10px">상승 확률이 50%를 넘지 않아 매수하지 않았습니다.'+(c.name?' 1위 후보는 <b>'+esc(c.name)+'</b>'+(c.code?' ('+esc(c.code)+')':'')+'였고, 금요일 종가로 이 종목이 실제로 어떻게 움직였는지 기록합니다.':'')+'</p>'+
+        '<div><div class="pos-name" style="font-size:1.4rem">이번 주 신규는 쉽니다</div><div class="badges"><span class="bdg SKIP">건너뜀 · 현금 '+man(c.capital)+' 유지</span>'+(c.gate?'<span class="bdg">시장 게이트 '+esc(c.gate)+'</span>':'')+'</div>'+
+        '<p style="color:#c8d3e6;font-size:.9rem;margin-top:10px">'+(c.gate==='RED'?'시장 게이트가 RED라 신규 진입을 하지 않았습니다. ':'')+'상승 확률이 50%를 넘지 않으면 매수하지 않습니다.'+(c.name?' 1위 후보는 <b>'+esc(c.name)+'</b>'+(c.code?' ('+esc(c.code)+')':'')+'였고, 금요일 종가로 이 종목이 실제로 어떻게 움직였는지 기록합니다.':'')+'</p>'+
         (rs.length?'<div class="box" style="margin-top:12px"><h3>쉬는 이유</h3><ul>'+rs.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'')+'</div></div>';
       return;
     }
@@ -329,7 +332,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     h+='<div class="grid2"><div class="box risk"><h3>⚠ 리스크 · 반론 (먼저)</h3>'+list(th.risk)+'</div><div class="box risk"><h3>✂ 논거 훼손 조건 (종가 기준)</h3>'+list(th.break)+'</div>'+
       '<div class="box"><h3>🏭 기본적 논거</h3>'+list(th.fundamental)+'</div><div class="box"><h3>📈 기술적 논거</h3>'+list(th.technical)+'</div>'+
       (th.secret?'<div class="box" style="grid-column:1/-1;border-color:rgba(242,181,68,.45)"><h3 style="color:#ffd27a">🔑 나만의 비밀 — 시장이 아직 모르는 것</h3>'+list(th.secret)+'</div>':'')+'</div>';
-    h+='<h3 style="margin:20px 0 6px;font-size:.95rem">🧩 3분할 매수</h3><div class="tw"><table><thead><tr><th>차수</th><th class="num">비중</th><th>조건</th><th class="num">체결가</th><th class="num hidem">수량</th><th>상태</th></tr></thead><tbody>';
+    h+='<h3 style="margin:20px 0 6px;font-size:.95rem">🧩 진입 · 재배분 (1차 20% · 화·수 재배분)</h3><div class="tw"><table><thead><tr><th>차수</th><th class="num">비중</th><th>조건</th><th class="num">체결가</th><th class="num hidem">수량</th><th>상태</th></tr></thead><tbody>';
     T.forEach(function(t){var s=t.status==='filled'?'<span class="bdg INTACT">체결 '+esc(t.date||'')+'</span>':t.status==='skipped'?'<span class="bdg">생략</span>':'<span class="bdg WEAKENED">대기</span>';
       h+='<tr><td>'+esc(t.n)+'차</td><td class="num">'+esc(t.pct)+'%</td><td>'+esc(t.rule||'')+'</td><td class="num">'+won(t.price)+'</td><td class="num hidem">'+(t.qty!=null?esc(t.qty)+'주':'—')+'</td><td>'+s+'</td></tr>';});
     h+='</tbody></table></div>';
@@ -341,6 +344,19 @@ td.num,th.num{text-align:right;white-space:nowrap}
       h+='</tbody></table></div>';
     }
     box.innerHTML=h;
+  }
+
+  function slots(P,skip,C,A){
+    var box=document.getElementById('current'),sub=document.getElementById('pos-sub'),ns=+C.slots||3;
+    sub.textContent='보유 '+P.length+'/'+ns+' · 현금 '+man(A.cash)+' · 종목당 최대 '+(C.max_weeks||6)+'주';
+    var out='';
+    P.forEach(function(p,i){current(Object.assign({},p,{selected_at:p.entry_date,week_no:null}),C);out+='<div class="slot" style="'+(i?'margin-top:22px;padding-top:22px;border-top:1px solid #1c2d4a':'')+'"><div style="color:#8fa1bd;font-size:.8rem;margin-bottom:6px">슬롯 '+(i+1)+' · 보유 '+esc(p.week_in_hold||1)+'/'+esc(C.max_weeks||6)+'주 · 진입 '+esc(p.entry_date||'')+'</div>'+box.innerHTML+'</div>';});
+    if(skip&&skip.status==='SKIPPED'){current(skip,C);out+='<div style="'+(P.length?'margin-top:22px;padding-top:22px;border-top:1px solid #1c2d4a':'')+'">'+box.innerHTML+'</div>';}
+    var empty=ns-P.length;
+    if(!P.length&&!(skip&&skip.status==='SKIPPED')){current(null,C);out=box.innerHTML;}
+    else if(empty>0)out+='<p style="color:#8fa1bd;font-size:.85rem;margin-top:14px">빈 슬롯 '+empty+'개 — 현금으로 대기, 다음 일요일 다시 선정합니다.</p>';
+    box.innerHTML=out;
+    sub.textContent='보유 '+P.length+'/'+ns+' · 현금 '+man(A.cash)+' · 종목당 최대 '+(C.max_weeks||6)+'주';
   }
 
   function history(H){
@@ -377,7 +393,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
   function load(){
     fetch('/data/weekly-trend-trading.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json();})
     .then(function(j){REAL=j;render(j,false);})
-    .catch(function(){REAL={config:{start_capital:5000000,start_date:'2026-12-06'},account:{equity:5000000},history:[],equity_curve:[{date:'2026-12-06',equity:5000000}]};render(REAL,false);});
+    .catch(function(){REAL={config:{start_capital:10000000,start_date:'2026-12-06',slots:3,max_weeks:6},account:{equity:10000000,cash:10000000},positions:[],history:[],equity_curve:[{date:'2026-12-06',equity:10000000}]};render(REAL,false);});
   }
   document.getElementById('demo-on').addEventListener('click',function(){render(DEMO,true);window.scrollTo({top:0,behavior:'smooth'});});
   document.getElementById('demo-off').addEventListener('click',function(e){e.preventDefault();if(REAL)render(REAL,false);else load();});
