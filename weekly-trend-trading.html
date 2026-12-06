@@ -190,6 +190,11 @@ td.num,th.num{text-align:right;white-space:nowrap}
   </section>
 
   <section class="sec">
+    <h2>👻 그림자 장부 <small id="shadow-sub">매수 안 한 후보를 샀다고 가정하고 같은 규칙으로 추적 · 실제 장부와 별도 계좌</small></h2>
+    <div class="card tw" id="shadow"></div>
+  </section>
+
+  <section class="sec">
     <h2>🗂️ 정산 기록 <small>정산된 종목 · 쉰 슬롯 · 최신순</small></h2>
     <div class="card tw" id="history"></div>
   </section>
@@ -261,6 +266,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     cycle(POS.length?POS[0]:cur);
     if(D.positions)slots(POS,cur,C,A);else current(cur,C);
     history(H);
+    shadow(D.shadow);
   }
 
   function chart(curve,start){
@@ -357,6 +363,23 @@ td.num,th.num{text-align:right;white-space:nowrap}
     else if(empty>0)out+='<p style="color:#8fa1bd;font-size:.85rem;margin-top:14px">빈 슬롯 '+empty+'개 — 현금으로 대기, 다음 일요일 다시 선정합니다.</p>';
     box.innerHTML=out;
     sub.textContent='보유 '+P.length+'/'+ns+' · 현금 '+man(A.cash)+' · 종목당 최대 '+(C.max_weeks||6)+'주';
+  }
+
+  function shadow(S){
+    var box=document.getElementById('shadow');if(!box)return;
+    if(!S||!((S.positions||[]).length||(S.history||[]).length)){box.innerHTML='<div class="empty">아직 그림자 장부에 올라간 후보가 없습니다.</div>';return;}
+    var A=S.account||{},st=+A.start||10000000,eq=+A.equity||st;
+    var h='<div style="color:#8fa1bd;font-size:.82rem;margin-bottom:10px">'+esc(S.rule||'')+'</div>';
+    h+='<div style="margin-bottom:10px">그림자 자산 <b>'+man(eq)+'</b> · 누적 '+pct((eq/st-1)*100)+' · 실제 장부와 차이는 "쉰 판단"의 값어치입니다.</div>';
+    h+='<table><thead><tr><th>종목</th><th class="hidem">가정 진입</th><th class="num">진입가</th><th class="num">현재가</th><th class="num">수익률</th><th class="num hidem">손절가</th><th>주차·상태</th><th class="hidem">쉰 이유</th></tr></thead><tbody>';
+    (S.positions||[]).forEach(function(p){
+      var cl=p.last_close!=null?p.last_close:null,ec=p.avg_cost||p.entry_price;
+      var r=p.ret!=null?p.ret:(cl&&ec?(cl/ec-1)*100:null);
+      var stt=p.status==='PENDING'?'체결 대기':p.status==='CLOSED'?'정산':(p.status==='EXTENDED'?'연장':'보유');
+      h+='<tr'+(p.status==='CLOSED'?' style="opacity:.6"':'')+'><td><b>'+esc(p.name)+'</b> <span style="color:#8fa1bd;font-size:.78rem">'+esc(p.code)+' · 확률 '+esc(p.prob)+'%</span></td><td class="hidem">'+esc(p.entry_date||p.entry_plan||'')+'</td><td class="num">'+(ec?won(ec):'—')+'</td><td class="num">'+(cl?won(cl):'—')+'</td><td class="num">'+pct(r)+'</td><td class="num hidem">'+(p.stop?won(p.stop):esc(p.stop_rule||'—'))+'</td><td>'+esc(p.week_in_hold||1)+'/6주 · '+stt+'</td><td class="hidem" style="font-size:.78rem;color:#8fa1bd">'+esc(p.skip_reason||'')+'</td></tr>';
+    });
+    (S.history||[]).forEach(function(r){h+='<tr style="opacity:.75"><td><b>'+esc(r.name)+'</b> <span class="bdg SKIP">정산</span></td><td class="hidem">'+esc(r.entry_date||'')+' ~ '+esc(r.exit_date||'')+'</td><td class="num">'+won(r.entry_price)+'</td><td class="num">'+won(r.exit_price)+'</td><td class="num">'+pct(r.ret)+'</td><td class="num hidem">—</td><td>'+esc(r.weeks||'')+'주 · '+esc(r.exit_reason||'')+'</td><td class="hidem" style="font-size:.78rem;color:#8fa1bd">코스피 대비 '+pct(r.excess)+'</td></tr>';});
+    box.innerHTML=h+'</tbody></table>';
   }
 
   function history(H){
