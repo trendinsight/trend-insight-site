@@ -189,7 +189,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <div class="card" id="current"></div>
   </section>
 
-  <section class="sec">
+  <section class="sec" id="midweek-sec">
+    <h2>🔎 주중 탐색 기록 <small>월~목 종가 후 빈 슬롯이 있을 때 · 게이트 재판정 → 후보 확률 · 최신순</small></h2>
+    <div class="card tw" id="midweek"></div>
+  </section>
+
+  <section class="sec" id="shadow-sec">
     <h2>👻 그림자 장부 <small id="shadow-sub">매수 안 한 후보를 샀다고 가정하고 같은 규칙으로 추적 · 실제 장부와 별도 계좌</small></h2>
     <div class="card tw" id="shadow"></div>
   </section>
@@ -266,7 +271,24 @@ td.num,th.num{text-align:right;white-space:nowrap}
     cycle(POS.length?POS[0]:cur);
     if(D.positions)slots(POS,cur,C,A);else current(cur,C);
     history(H);
+    midweek(D);
     shadow(D.shadow);
+  }
+
+  function midweek(D){
+    var box=document.getElementById('midweek');if(!box)return;
+    var W=D.week||{},M=[].concat(D.midweek_log||[],W.midweek||[]);
+    var seen={};M=M.filter(function(r){var k=(r&&r.date)||'';if(!k||seen[k])return false;seen[k]=1;return true;});
+    if(!M.length){box.innerHTML='<div class="empty">아직 주중 탐색 기록이 없습니다. 빈 슬롯이 있으면 월~목 종가 후 기록됩니다.</div>';return;}
+    var NP=W.next_priority||[];
+    var h='<table><thead><tr><th>날짜</th><th>게이트</th><th class="hidem">국면</th><th>1위 후보</th><th class="num">상승 확률</th><th>결과 · 메모</th></tr></thead><tbody>';
+    M.slice().sort(function(a,b){return a.date<b.date?1:-1;}).forEach(function(r){
+      var g=r.gate||'',gc=g==='RED'?'BROKEN':g==='YELLOW'?'WEAKENED':g==='GREEN'?'INTACT':'';
+      h+='<tr><td>'+esc(r.date)+'</td><td><span class="bdg '+gc+'">'+esc(g||'—')+'</span></td><td class="hidem">'+esc(r.regime||'')+'</td><td>'+(r.top_name?'<b>'+esc(r.top_name)+'</b> <span style="color:#8fa1bd;font-size:.78rem">'+esc(r.top_code||'')+'</span>':'<span style="color:#8fa1bd">—</span>')+'</td><td class="num">'+(r.prob!=null?esc(r.prob)+'%':'—')+'</td><td style="font-size:.8rem;color:#c8d3e6">'+(r.signal?'<span class="bdg INTACT">매수 신호</span> ':'')+esc(r.note||'')+'</td></tr>';
+    });
+    h+='</tbody></table>';
+    if(NP.length)h+='<p style="color:#ffd27a;font-size:.85rem;margin-top:10px">일요일 우선 후보(목요일 신호): '+NP.map(function(x){return esc(x.name||x)+(x.prob!=null?' '+esc(x.prob)+'%':'');}).join(' · ')+'</p>';
+    box.innerHTML=h;
   }
 
   function chart(curve,start){
@@ -372,7 +394,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
     var h='<div style="color:#8fa1bd;font-size:.82rem;margin-bottom:10px">'+esc(S.rule||'')+'</div>';
     h+='<div style="margin-bottom:10px">그림자 자산 <b>'+man(eq)+'</b> · 누적 '+pct((eq/st-1)*100)+' · 실제 장부와 차이는 "쉰 판단"의 값어치입니다.</div>';
     h+='<table><thead><tr><th>종목</th><th class="hidem">가정 진입</th><th class="num">진입가</th><th class="num">현재가</th><th class="num">수익률</th><th class="num hidem">손절가</th><th>주차·상태</th><th class="hidem">쉰 이유</th></tr></thead><tbody>';
+    var HK={};(S.history||[]).forEach(function(r){HK[(r.code||r.name)+'|'+(r.entry_date||'')]=1;HK[(r.code||r.name)+'|*']=1;});
     (S.positions||[]).forEach(function(p){
+      if(p.status==='CLOSED'&&(HK[(p.code||p.name)+'|'+(p.entry_date||'')]||(!p.entry_date&&HK[(p.code||p.name)+'|*'])))return;
       var cl=p.last_close!=null?p.last_close:null,ec=p.avg_cost||p.entry_price;
       var r=p.ret!=null?p.ret:(cl&&ec?(cl/ec-1)*100:null);
       var stt=p.status==='PENDING'?'체결 대기':p.status==='CLOSED'?'정산':(p.status==='EXTENDED'?'연장':'보유');
