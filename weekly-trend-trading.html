@@ -124,6 +124,16 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .btn:hover{border-color:var(--blue)}
 .demo-banner{display:none;margin-top:16px;padding:10px 14px;border-radius:10px;background:rgba(242,181,68,.1);border:1px dashed var(--gold);color:#ffd27a;font-size:.85rem;font-weight:700}
 
+/* decision map */
+.map-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.map-thumb{display:block;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .15s,transform .15s}
+.map-thumb:hover{border-color:var(--gold);transform:translateY(-2px)}
+.map-thumb img{display:block;width:100%;aspect-ratio:1191/842;object-fit:cover;background:#fff}
+.map-thumb span{display:block;padding:8px 10px;font-size:.82rem;font-weight:700;color:#cdd8ea}
+.map-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.map-act .btn{margin-top:0;text-decoration:none}
+.map-note{font-size:.76rem;color:var(--dim)}
+@media(max-width:900px){.map-grid{grid-template-columns:1fr 1fr}}
 /* rules */
 .rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .rule{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -181,6 +191,23 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="step" data-k="buy"><div class="d">월~수</div><b>진입·재배분</b><span>월 시가 20% → 화 상대강도 1위 +20% · 꼴찌 축소 → 수 진입가 미회복 시 시간 손절</span></div>
       <div class="step" data-k="check"><div class="d">매일 종가</div><b>논거 점검</b><span>유지 · 약화 → 부분 매도 · 훼손 → 손절</span></div>
       <div class="step" data-k="judge"><div class="d">금요일 종가</div><b>정산 or 연장</b><span>힘이 남았으면 연장(최대 6주), 아니면 정산 → 빈 슬롯</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="decision-map">
+    <h2>🗺️ 결정 과정 맵 <small>무엇을 · 언제 · 어떤 기준으로 결정하는가 · A3 4쪽 PDF</small></h2>
+    <div class="card">
+      <div class="map-grid">
+        <a href="/reports/wtt-decision-map.pdf" class="map-thumb"><img src="/reports/wtt-map/p-1.jpg" alt="1쪽 전체 지도" loading="lazy"><span>① 전체 지도 · 한 주의 흐름</span></a>
+        <a href="/reports/wtt-decision-map.pdf" class="map-thumb"><img src="/reports/wtt-map/p-2.jpg" alt="2쪽 일요일 선정" loading="lazy"><span>② 일요일 선정 결정 트리</span></a>
+        <a href="/reports/wtt-decision-map.pdf" class="map-thumb"><img src="/reports/wtt-map/p-3.jpg" alt="3쪽 평일 보유 관리" loading="lazy"><span>③ 평일 보유 종목 결정 트리</span></a>
+        <a href="/reports/wtt-decision-map.pdf" class="map-thumb"><img src="/reports/wtt-map/p-4.jpg" alt="4쪽 주중 진입·그림자·약점" loading="lazy"><span>④ 주중 진입 · 그림자 장부 · 약점</span></a>
+      </div>
+      <div class="map-act">
+        <a class="btn" href="/reports/wtt-decision-map.pdf">📄 PDF 크게 보기</a>
+        <a class="btn" href="/reports/wtt-decision-map.pdf?dl=1">⬇ 다운로드</a>
+        <span class="map-note">기준: 2026-12-08 운용 규칙 (3슬롯 · 1,000만원 · 최대 6주 · 확률 50% 게이트 · 그림자 장부) · 규칙이 바뀌면 함께 갱신합니다</span>
+      </div>
     </div>
   </section>
 
