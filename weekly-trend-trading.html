@@ -226,6 +226,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <div class="card tw" id="shadow"></div>
   </section>
 
+  <section class="sec" id="pyramid-sec">
+    <h2>🔺 피라미드 원장 <small>차수별 체결 기록 · 같은 돈을 1차 가격에 한 번에 샀다면과 비교 (2026-12-10 도입)</small></h2>
+    <div class="kpis" id="pyr-kpis"></div>
+    <div class="card tw" id="pyramid"></div>
+  </section>
+
   <section class="sec">
     <h2>🗂️ 정산 기록 <small>정산된 종목 · 쉰 슬롯 · 최신순</small></h2>
     <div class="card tw" id="history"></div>
@@ -235,11 +241,11 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <h2>📜 운용 규칙</h2>
     <div class="rules">
       <div class="rule"><b><em>①</em>3슬롯 · 같은 업종 1종목</b><p>코스피200 + 코스닥150 구성종목(매주 새 명단) 안에서만 고릅니다. 동시에 최대 3종목, 같은 업종(KRX 업종) 2종목은 함께 들지 않습니다. 시장 게이트가 위험(RED)이면 그 주 신규는 쉬고 빈 슬롯은 현금으로 둡니다.</p></div>
-      <div class="rule key"><b><em>⑦</em>확률이 50% 이하면 쉰다</b><p>매주 후보 종목마다 다음 한 주에 오를 확률을 숫자로 추정합니다 (시장 국면 기본 확률 + 종목 점수 보정 + 같은 조건에서의 과거 주간 상승 비율). <b style="color:#ffd27a">50% 이하이면 매수하지 않고 그 주를 건너뜁니다.</b> 하락장에서도 억지로 사지 않습니다. 쉰 주는 자본이 그대로 유지되고, 그때 1위였던 종목이 실제로 어떻게 움직였는지도 함께 기록해 "쉰 판단"이 옳았는지 검증합니다.</p><div class="tr"><span>50% 초과<br>20% 진입</span><span>50% 이하<br>건너뜀 · 현금 유지</span><span>시장 게이트 위험<br>건너뜀</span></div></div>
-      <div class="rule"><b><em>②</em>20%로 들어가 강한 쪽에 싣는다</b><p>신규 1차는 그 시점 자산의 20%를 월요일 시가에. 화요일 종가에 진입 첫 주 종목들을 코스피 대비 초과수익 50% + 외국인·기관 2일 순매수 30% + 거래량 질 20%로 채점해 1위에 +20%, 2위는 점수가 플러스일 때만 +20%(아니면 수요일 재판정). 한 종목은 자산의 40%까지.</p><div class="tr"><span>월 시가<br>1차 20%</span><span>화 종가<br>1위 +20%</span><span>수 종가<br>시간 손절</span></div></div>
-      <div class="rule"><b><em>③</em>약한 종목은 빨리 비운다</b><p>꼴찌는 코스피보다 약하고(상대강도 마이너스) 수급도 빠질 때만 50% 줄이고, 수요일에도 나아지지 않으면 전량 정리합니다. 진입 첫 주 수요일 종가가 진입가를 회복하지 못하면 손절가에 닿지 않아도 정리합니다(시간 손절). 손절가 종가 이탈·논거 훼손은 요일과 무관하게 전량입니다.</p></div>
+      <div class="rule key"><b><em>⑦</em>확률이 50% 이하면 쉰다</b><p>매주 후보 종목마다 다음 한 주에 오를 확률을 숫자로 추정합니다 (시장 국면 기본 확률 + 종목 점수 보정 + 같은 조건에서의 과거 주간 상승 비율). <b style="color:#ffd27a">50% 이하이면 매수하지 않고 그 주를 건너뜁니다.</b> 하락장에서도 억지로 사지 않습니다. 쉰 주는 자본이 그대로 유지되고, 그때 1위였던 종목이 실제로 어떻게 움직였는지도 함께 기록해 "쉰 판단"이 옳았는지 검증합니다.</p><div class="tr"><span>50% 초과<br>피라미드 1차 진입</span><span>50% 이하<br>건너뜀 · 현금 유지</span><span>시장 게이트 위험<br>건너뜀</span></div></div>
+      <div class="rule key"><b><em>②</em>피라미드 — 오르는 종목에만 더 싣는다 (2026-12-10 개정)</b><p>종목 예산은 그 시점 자산의 1/3. 이를 <b>40·35·25%</b>로 나눠 3번에 삽니다. 1차는 월요일 시가. 2차는 화요일 이후 종가가 <b>1차 가격 + 1N(20일 ATR) 이상</b>이고 논거가 유지될 때 종가에. 3차는 목요일~2주차 금요일 사이 종가가 <b>2차 가격 + 1N 이상</b>이고 보유 종목 중 상대강도 1위일 때. 조건을 못 채운 차수 예산은 현금으로 남깁니다. 추가할 때마다 손절선을 올립니다 — 2차 후 <b>본전(1차 가격)</b>, 3차 후 <b>2차 가격</b>. 그래서 더 산 종목은 최악이어도 본전 근처에서 나옵니다.</p><div class="tr"><span>월 시가<br>1차 40%<br>손절 −7%</span><span>+1N · 논거 유지<br>2차 35%<br>손절 → 본전</span><span>+1N · RS 1위<br>3차 25%<br>손절 → 2차가</span></div></div>
+      <div class="rule"><b><em>③</em>약한 종목은 빨리 비운다</b><p>피라미드로 매번 '같은 돈을 1차 가격에 한 번에 샀다면'과 비교해 효과를 기록합니다(아래 피라미드 원장). 꼴찌는 코스피보다 약하고(상대강도 마이너스) 수급도 빠질 때만 50% 줄이고, 수요일에도 나아지지 않으면 전량 정리합니다. 진입 첫 주 수요일 종가가 진입가를 회복하지 못하면 손절가에 닿지 않아도 정리합니다(시간 손절). 손절가 종가 이탈·논거 훼손은 요일과 무관하게 전량입니다.</p></div>
       <div class="rule"><b><em>④</em>힘이 남으면 최대 6주</b><p>금요일 종가에 5일선 위·주간 초과수익 플러스·외국인 또는 기관 순매수·논거 유지가 모두 맞으면 연장합니다. 손절가는 끌어올립니다. 진입 주 포함 6주차 금요일 종가에는 무조건 정산합니다.</p></div>
-      <div class="rule"><b><em>⑤</em>자본은 결과 그대로</b><p>1,000만원에서 시작해 결과가 그대로 다음 진입 금액의 기준(자산의 20%)이 됩니다. 추가 입금도 출금도 없이 결과를 그대로 다음 회차로 넘깁니다.</p></div>
+      <div class="rule"><b><em>⑤</em>자본은 결과 그대로</b><p>1,000만원에서 시작해 결과가 그대로 다음 진입 금액의 기준(종목 예산 = 자산의 1/3, 1차는 그 40%)이 됩니다. 추가 입금도 출금도 없이 결과를 그대로 다음 회차로 넘깁니다.</p></div>
       <div class="rule"><b><em>⑥</em>지우지 않는다</b><p>모든 회차의 선정 이유, 매수·매도 가격, 결과와 교훈을 그대로 남깁니다. 실패한 회차도 기록입니다. 이 기록이 Trend Insight만의 해자입니다.</p></div>
     </div>
   </section>
@@ -300,6 +306,33 @@ td.num,th.num{text-align:right;white-space:nowrap}
     history(H);
     midweek(D);
     shadow(D.shadow);
+    pyramid(D);
+  }
+
+  function pyramid(D){
+    var box=document.getElementById('pyramid'),kb=document.getElementById('pyr-kpis');if(!box)return;
+    var rows=[],closed=[];
+    function take(src,book){(src||[]).forEach(function(p){if(p.tranche_rule!=='pyramid'&&!p.pyramid)return;
+      (p.tranches||[]).forEach(function(t){if(t.status==='filled')rows.push({book:book,name:p.name,code:p.code,n:t.n,date:t.date,price:t.price,qty:t.qty,amount:t.amount||(t.price&&t.qty?t.price*t.qty:null),trigger:t.trigger||t.rule,avg:t.avg_after,stop:t.stop_after,st:p.status||'정산'});});
+      if(p.pyramid&&p.pyramid.effect_pp!=null)closed.push(Object.assign({book:book,name:p.name},p.pyramid));});}
+    take(D.positions,'본');take(D.history,'본');if(D.shadow){take(D.shadow.positions,'👻');take(D.shadow.history,'👻');}
+    var main=closed.filter(function(x){return x.book==='본';});
+    var n=main.length,sumW=main.reduce(function(s,x){return s+(+x.effect_won||0);},0),sumP=n?main.reduce(function(s,x){return s+(+x.effect_pp||0);},0)/n:null;
+    var r2=main.filter(function(x){return +x.filled>=2;}).length,r3=main.filter(function(x){return +x.filled>=3;}).length;
+    var sa=main.filter(function(x){return x.stopped_after_add;}).length;
+    var rr=main.filter(function(x){return x.r_multiple!=null;});var avgR=rr.length?rr.reduce(function(s,x){return s+(+x.r_multiple);},0)/rr.length:null;
+    kb.innerHTML='<div class="kpi main"><div class="l">피라미드 효과 누적 (본 장부)</div><div class="v">'+(n?(sumW>=0?'+':'')+man(sumW):'—')+'</div><div class="s">일시매수 대비 · 정산 '+n+'건</div></div>'+
+      '<div class="kpi"><div class="l">종목당 평균 효과</div><div class="v">'+(sumP==null?'—':pct(sumP))+'</div><div class="s">피라미드 수익률 − 일시매수 수익률 (%p)</div></div>'+
+      '<div class="kpi"><div class="l">2·3차 도달</div><div class="v">'+(n?Math.round(r2/n*100)+'% · '+Math.round(r3/n*100)+'%':'—')+'</div><div class="s">추가매수 직후 손절 '+sa+'건 (꼭지 추격)</div></div>'+
+      '<div class="kpi"><div class="l">평균 R배수</div><div class="v">'+(avgR==null?'—':(avgR>=0?'+':'')+avgR.toFixed(2)+'R')+'</div><div class="s">1R = 1차 진입 시 감수한 손실</div></div>';
+    if(!rows.length){box.innerHTML='<div class="empty">피라미드 규칙으로 진입한 종목이 아직 없습니다. 다음 일요일 선정부터 기록됩니다. 표본 20건이 쌓이기 전에는 비중·간격을 바꾸지 않습니다.</div>';return;}
+    var h='<table><thead><tr><th>장부</th><th>종목</th><th>차수</th><th class="hidem">날짜</th><th class="num">체결가</th><th class="num hidem">수량</th><th class="num hidem">금액</th><th class="hidem">트리거</th><th class="num">누적 평단</th><th class="num">손절선</th></tr></thead><tbody>';
+    rows.sort(function(a,b){return String(b.date).localeCompare(String(a.date));}).forEach(function(r){h+='<tr><td>'+r.book+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.n)+'차</td><td class="hidem">'+esc(r.date||'')+'</td><td class="num">'+won(r.price)+'</td><td class="num hidem">'+(r.qty!=null?esc(r.qty)+'주':'—')+'</td><td class="num hidem">'+won(r.amount)+'</td><td class="hidem" style="font-size:.8rem;color:#c8d3e6">'+esc(r.trigger||'')+'</td><td class="num">'+won(r.avg)+'</td><td class="num">'+won(r.stop)+'</td></tr>';});
+    h+='</tbody></table>';
+    if(closed.length){h+='<h3 style="margin:18px 0 6px;font-size:.95rem">정산 종목별 — 피라미드 vs 같은 돈 1차 가격 일시매수</h3><table><thead><tr><th>장부</th><th>종목</th><th class="num">채운 차수</th><th class="num">피라미드</th><th class="num">일시매수</th><th class="num">효과</th><th class="num hidem">R배수</th></tr></thead><tbody>';
+      closed.forEach(function(x){h+='<tr><td>'+x.book+'</td><td><b>'+esc(x.name)+'</b>'+(x.stopped_after_add?' <span class="bdg STOP">추가 직후 손절</span>':'')+'</td><td class="num">'+esc(x.filled)+'/3</td><td class="num">'+pct(x.pyr_ret)+'</td><td class="num">'+pct(x.lump_ret)+'</td><td class="num">'+pct(x.effect_pp)+' <span style="color:#8fa1bd;font-size:.78rem">'+(x.effect_won!=null?((+x.effect_won>=0?'+':'')+man(x.effect_won)):'')+'</span></td><td class="num hidem">'+(x.r_multiple!=null?(+x.r_multiple).toFixed(2)+'R':'—')+'</td></tr>';});
+      h+='</tbody></table>';}
+    box.innerHTML=h;
   }
 
   function midweek(D){
@@ -387,9 +420,11 @@ td.num,th.num{text-align:right;white-space:nowrap}
     h+='<div class="grid2"><div class="box risk"><h3>⚠ 리스크 · 반론 (먼저)</h3>'+list(th.risk)+'</div><div class="box risk"><h3>✂ 논거 훼손 조건 (종가 기준)</h3>'+list(th.break)+'</div>'+
       '<div class="box"><h3>🏭 기본적 논거</h3>'+list(th.fundamental)+'</div><div class="box"><h3>📈 기술적 논거</h3>'+list(th.technical)+'</div>'+
       (th.secret?'<div class="box" style="grid-column:1/-1;border-color:rgba(242,181,68,.45)"><h3 style="color:#ffd27a">🔑 나만의 비밀 — 시장이 아직 모르는 것</h3>'+list(th.secret)+'</div>':'')+'</div>';
-    h+='<h3 style="margin:20px 0 6px;font-size:.95rem">🧩 진입 · 재배분 (1차 20% · 화·수 재배분)</h3><div class="tw"><table><thead><tr><th>차수</th><th class="num">비중</th><th>조건</th><th class="num">체결가</th><th class="num hidem">수량</th><th>상태</th></tr></thead><tbody>';
+    var PYR=c.tranche_rule==='pyramid';
+    h+='<h3 style="margin:20px 0 6px;font-size:.95rem">'+(PYR?'🔺 피라미드 매수 (종목 예산 40·35·25% · +1N 조건 · 추가할 때마다 손절선 상향)':'🧩 진입 · 재배분 (1차 20% · 화·수 재배분 — 구 규칙)')+'</h3><div class="tw"><table><thead><tr><th>차수</th><th class="num">비중</th><th>조건</th><th class="num">체결가</th><th class="num hidem">수량</th>'+(PYR?'<th class="num hidem">누적 평단</th><th class="num">손절선</th>':'')+'<th>상태</th></tr></thead><tbody>';
     T.forEach(function(t){var s=t.status==='filled'?'<span class="bdg INTACT">체결 '+esc(t.date||'')+'</span>':t.status==='skipped'?'<span class="bdg">생략</span>':'<span class="bdg WEAKENED">대기</span>';
-      h+='<tr><td>'+esc(t.n)+'차</td><td class="num">'+esc(t.pct)+'%</td><td>'+esc(t.rule||'')+'</td><td class="num">'+won(t.price)+'</td><td class="num hidem">'+(t.qty!=null?esc(t.qty)+'주':'—')+'</td><td>'+s+'</td></tr>';});
+      h+='<tr><td>'+esc(t.n)+'차</td><td class="num">'+esc(t.pct)+'%</td><td>'+esc(t.rule||'')+'</td><td class="num">'+won(t.price)+'</td><td class="num hidem">'+(t.qty!=null?esc(t.qty)+'주':'—')+'</td>'+(PYR?'<td class="num hidem">'+won(t.avg_after)+'</td><td class="num">'+won(t.stop_after)+'</td>':'')+'<td>'+s+'</td></tr>';});
+    if(PYR&&c.budget)h+='<tr><td colspan="'+(PYR?8:6)+'" style="color:#8fa1bd;font-size:.8rem">종목 예산 '+man(c.budget)+' · 1N(20일 ATR) '+won(c.atr_n)+' · 쓰지 않은 차수 예산은 현금으로 남김</td></tr>';
     h+='</tbody></table></div>';
     h+='<h3 style="margin:20px 0 6px;font-size:.95rem">🕯️ 매일 종가 점검</h3>';
     if(!K.length)h+='<p style="color:#8fa1bd;font-size:.86rem">매수 후 첫 거래일 종가부터 기록됩니다.</p>';
