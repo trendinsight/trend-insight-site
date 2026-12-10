@@ -7,8 +7,12 @@
   if (document.getElementById('pn-fab-home')) return;
 
   var HOME = '/';
+  // 다른 페이지 안의 iframe(크립토 리포트 PDF 뷰어·허브 탭 등)으로 열렸는지 — 이때 홈·뒤로는 바깥 창을 움직인다
+  var FRAMED = false;
+  try { FRAMED = window.top !== window.self; } catch (e) { FRAMED = true; }
 
   function goBack() {
+    if (FRAMED) { try { window.top.history.back(); } catch (e) { window.open(HOME, '_top'); } return; }
     // 이 사이트 안에서 넘어온 경우에만 뒤로가기, 그 외(외부 유입·첫 진입)는 홈으로
     var sameSite = document.referrer && document.referrer.indexOf(location.origin) === 0;
     if (window.history.length > 1 && sameSite) window.history.back();
@@ -109,6 +113,14 @@
     fh.title = '홈으로';
     fh.setAttribute('aria-label', '홈으로');
 
+    // iframe 안에서는 바깥 페이지에 이미 홈 버튼이 있으므로 떠 있는 홈을 만들지 않고,
+    // 서버가 넣은 상단 바의 홈 링크도 바깥 창(_top)으로 열리게 한다
+    if (FRAMED) {
+      Array.prototype.forEach.call(document.querySelectorAll('a[href="/"],a[href="/index.html"],a[href="index.html"]'), function (a) {
+        a.setAttribute('target', '_top');
+      });
+      return;
+    }
     // 뒤로는 좌하단 ←/→ 화살표(history-nav.js)가 맡으므로 우하단에는 홈만 둔다
     document.body.appendChild(fh);
   }
