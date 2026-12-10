@@ -243,13 +243,17 @@ function runAudit(){
  // R1
  var r1fail=lev||total>cap+1e-9;
  var r1v=r1fail?"FAIL":"PASS";verdicts.push(r1v);
- var r1d="포지션합 "+total.toFixed(2)+"억 / 자본 "+cap.toFixed(2)+"억 / 현금 "+cash.toFixed(2)+"억 — "+(r1fail?(lev?"신용·미수 사용 중":"포지션이 자본 초과 (숨은 레버리지)"):"현금 범위 내");
+ var U=window.PCTMODE?"%":"억";
+ var r1d="포지션합 "+total.toFixed(2)+U+" / 자본 "+cap.toFixed(2)+U+" / 현금 "+cash.toFixed(2)+U+" — "+(r1fail?(lev?"신용·미수 사용 중":"포지션이 자본 초과 (숨은 레버리지)"):"현금 범위 내");
  // R2
  var vio=[],trims=[],bars="";
- pos.forEach(function(p){var w=p.val/cap;bars+=bar(p.name+" (단일)",w*100,LIM_SINGLE);
-  if(w>LIM_SINGLE){vio.push(p.name+" "+(w*100).toFixed(1)+"% > 20%");trims.push(p.name+" 약 "+((w-LIM_SINGLE)*cap).toFixed(2)+"억 축소");}});
+ var shown=pos.slice().sort(function(x,y){return y.val-x.val;}).slice(0,12);
+ pos.forEach(function(p){var w=p.val/cap;if(shown.indexOf(p)>=0||w>LIM_SINGLE)bars+=bar(p.name+" (단일)",w*100,LIM_SINGLE);
+  if(w>LIM_SINGLE){vio.push(p.name+" "+(w*100).toFixed(1)+"% > 20%");trims.push(p.name+" 약 "+((w-LIM_SINGLE)*cap).toFixed(2)+(window.PCTMODE?"%p":"억")+" 축소");}});
+ if(pos.length>12)bars+='<div style="font-size:.76rem;color:#9aa6b6;margin:2px 0 8px">단일 종목은 비중 상위 12개만 표시 (전체 '+pos.length+'종목 모두 20% 한도로 판정)</div>';
  var ax={};pos.forEach(function(p){ax[p.axis]=(ax[p.axis]||0)+p.val;});
- for(var a in ax){var w=ax[a]/cap;bars+=bar("축["+a+"] 합산",w*100,LIM_AXIS);if(w>LIM_AXIS)vio.push("축["+a+"] "+(w*100).toFixed(1)+"% > 40%");}
+ for(var a in ax){if(a===NONAI)continue;var w=ax[a]/cap;bars+=bar("축["+a+"] 합산",w*100,LIM_AXIS);if(w>LIM_AXIS)vio.push("축["+a+"] "+(w*100).toFixed(1)+"% > 40%");}
+ if(ax[NONAI])bars+='<div style="font-size:.76rem;color:#9aa6b6;margin:2px 0 8px">비AI(테마무관) '+(ax[NONAI]/cap*100).toFixed(1)+'% — 하나의 병목 축이 아니므로 축 한도(40%)는 적용하지 않음</div>';
  var top5=pos.map(function(p){return p.val;}).sort(function(a,b){return b-a;}).slice(0,5).reduce(function(a,b){return a+b;},0);
  bars+=bar("상위 5종목 합산",top5/cap*100,LIM_TOP5);
  if(top5/cap>LIM_TOP5)vio.push("top5 "+(top5/cap*100).toFixed(1)+"% > 60%");
@@ -285,12 +289,29 @@ function runAudit(){
  h+='<div class="gauge"><div class="pin" style="left:'+pin+'%"></div></div><div class="glab"><span>0%</span><span>한도 12%</span><span style="font-weight:900;color:'+(r3v==="FAIL"?"var(--red)":r3v==="WARN"?"var(--orange)":"var(--green)")+'">−20% 시나리오 손실 '+(s20*100).toFixed(1)+'%</span></div>';
  h+='<div class="legend">−35% 쇼크 시나리오: <b>−'+(s35*100).toFixed(1)+'%</b> (축별 베타 가중). <b>비AI(테마무관)</b>으로 넣은 종목은 이 충격에서 제외되고, R2 집중도 계산에는 포함됩니다.</div>';
  h+='<h3 style="color:var(--navy);font-size:.95rem;margin-top:20px">R6 단계 익절 — '+r6v+'</h3>';
- if(r6items.length)r6items.forEach(function(t){h+='<div style="background:#fff3e0;border-radius:10px;padding:10px 14px;font-size:.86rem;margin-top:6px">⚠ '+esc(t)+'</div>';});
+ if(r6items.length){r6items.slice(0,10).forEach(function(t){h+='<div style="background:#fff3e0;border-radius:10px;padding:10px 14px;font-size:.86rem;margin-top:6px">⚠ '+esc(t)+'</div>';});
+  if(r6items.length>10)h+='<div style="font-size:.8rem;color:var(--muted);margin-top:6px">외 '+(r6items.length-10)+'종목 — 전체 목록은 스킬 실행 리포트(볼트)에서 확인</div>';}
  else h+='<div style="font-size:.84rem;color:var(--muted)">'+(r6v==="SKIP"?"매수가·현재가를 입력하면 익절 시점을 점검합니다.":"익절·트레일링 트리거 없음.")+'</div>';
  h+='<div style="font-size:.78rem;color:#9aa6b6;margin-top:16px">R4 유동성 · R5 논거 · R7 시장 게이트는 시세·뉴스 조회가 필요해 스킬 실행("SA 리스크 감사해줘") 시 제공됩니다.</div>';
  h+='</div></div></div>';
  out.innerHTML=h;}
-loadSample();runAudit();
+var MYPF=null;
+var _ls=loadSample;loadSample=function(){window.PCTMODE=false;_ls();};
+function loadMine(){if(!MYPF)return loadSample();
+ window.PCTMODE=true;
+ document.getElementById("rows").innerHTML="";
+ document.getElementById("capital").value=MYPF.capital;document.getElementById("cash").value=MYPF.cash;
+ document.getElementById("lev").checked=!!MYPF.leverage_used;
+ MYPF.positions.forEach(function(p){addRow({name:p.name,val:p.val,axis:(p.axis in BETA)?p.axis:NONAI,entry:p.entry,cur:p.cur,peak:p.peak});});}
+function pfInfo(){var el=document.getElementById("pfinfo");if(!el)return;
+ el.innerHTML=MYPF?('📂 <b>내 포트폴리오</b> — portfolio.xlsx '+esc(MYPF.source_date)+' 기준 · 시세 '+esc(MYPF.asof||"")+' · '+MYPF.n+'종목 · <b>금액은 계좌 대비 비중(%)</b>(총 운용자본 100 = 계좌 전체), 가격은 매수가=100 기준 지수, 종목명은 일부 가림. 매달 새 portfolio.xlsx가 올라오면 자동 갱신됩니다. <a href="#" onclick="loadSample();runAudit();return false">예시로 보기</a>')
+ :'예시 포트폴리오입니다 (실제 포트 데이터 없음).';}
+(function(){var b=document.querySelector('button[onclick="loadSample()"]');
+ if(b){var nb=b.cloneNode(true);nb.setAttribute("onclick","loadMine();runAudit()");nb.textContent="내 포트폴리오 다시 채우기";b.parentNode.insertBefore(nb,b);b.textContent="예시로 채우기";}
+ var card=document.getElementById("postable");if(card){var d=document.createElement("div");d.id="pfinfo";d.style.cssText="font-size:.82rem;color:#5b6779;background:#f4f7fb;border-radius:8px;padding:8px 12px;margin-bottom:10px";card.parentNode.parentNode.insertBefore(d,card.parentNode);}
+})();
+fetch('data/sa-portfolio.json?t='+Date.now()).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+ .then(function(d){if(d&&d.positions&&d.positions.length){MYPF=d;loadMine();}else{loadSample();}pfInfo();runAudit();});
 </script>
 </body>
 </html>
