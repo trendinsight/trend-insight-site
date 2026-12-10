@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산업별 1·2등 대표주 | Trend Insight</title>
+<meta name="description" content="78개 업종별 시가총액 1·2위 대표주의 멀티플·시가총액·현재가·실적·배당과 장기 매집 점수">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#6b7280;--bd:#e3e6ea;--up:#d92d20;--dn:#175cd3;--acc:#0b1f44;--red:#b22f2f;--blue:#4a7ebd;--warn:#fff4e5;--warnb:#f5c27a;--risk:#fdeceb;--riskb:#f0b4ae;--good:#eaf6ee;--goodb:#a9d8b8;--chip:#eef1f5;--bar:#3b6fd4;--barn:#c4483c;--est:#9bb4e8}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#8b93a1;--bd:#262c36;--up:#ff6b61;--dn:#6ea8ff;--acc:#9db8ff;--warn:#2a2112;--warnb:#7a5a1f;--risk:#2b1716;--riskb:#7c3530;--good:#12241a;--goodb:#2f6b47;--chip:#1f252e;--bar:#6ea8ff;--barn:#ff7d72;--est:#3d5385}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 -apple-system,"Malgun Gothic","Noto Sans KR",sans-serif}
+a{color:inherit}
+.w{max-width:1180px;margin:0 auto;padding:18px 16px 80px}
+.home{font-size:13px;color:var(--mut);text-decoration:none}
+h1{font-size:23px;margin:6px 0 2px;letter-spacing:-.3px}
+h1 .t{color:var(--red)}h1 .i{color:var(--blue)}
+h2{font-size:16px;margin:24px 0 8px;color:var(--acc)}
+.sub{color:var(--mut);font-size:12.5px}
+.note{background:var(--warn);border:1px solid var(--warnb);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13px}
+.note b{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.ctl{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--bd);margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--tx);padding:8px 15px;font-size:13.5px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--bg)}
+input[type=search],select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;font-size:13.5px}
+input[type=search]{flex:1;min-width:170px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button,.tg{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:16px;padding:4px 11px;cursor:pointer;font-size:12.5px}
+.chips button.on,.tg.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:var(--bg);border-radius:10px;padding:8px 13px;font-weight:700;cursor:pointer;font-size:13px;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{padding:10px 14px}.kpi .k{font-size:12px;color:var(--mut)}.kpi .v{font-size:19px;font-weight:800}
+.sec{margin-top:22px}
+.sec>h2{display:flex;align-items:center;gap:8px}
+.sec>h2 .cnt{font-size:12px;color:var(--mut);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(345px,1fr));gap:12px}
+.ind{padding:12px 14px}
+.ind .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px dashed var(--bd);padding-bottom:6px;margin-bottom:6px}
+.ind .hd b{font-size:15px}.ind .hd span{font-size:11.5px;color:var(--mut)}
+.ld{display:grid;grid-template-columns:26px 1fr auto;gap:8px;padding:7px 0;align-items:start;cursor:pointer;border-radius:8px}
+.ld+.ld{border-top:1px solid var(--bd)}
+.ld:hover{background:var(--chip)}
+.rk{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;background:var(--red);margin-top:2px}
+.rk.r2{background:var(--blue)}
+.nm{font-weight:800;font-size:14.5px}.nm small{font-weight:500;color:var(--mut);font-size:11px;margin-left:4px}
+.mini{display:flex;flex-wrap:wrap;gap:0 11px;font-size:12px;color:var(--mut);margin-top:2px}.mini span{white-space:nowrap}
+.mini b{color:var(--tx);font-weight:700}
+.px{text-align:right;font-weight:800}.px small{display:block;font-size:11.5px;font-weight:600}
+.flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.fl{font-size:10.5px;padding:0 6px;border-radius:4px;background:var(--risk);border:1px solid var(--riskb);white-space:nowrap}
+.fl.g{background:var(--good);border-color:var(--goodb)}
+.sc{display:inline-block;min-width:40px;text-align:center;font-weight:800;border-radius:6px;padding:0 6px;font-size:12px}
+.s4{background:#1a7f37;color:#fff}.s3{background:#d9f2e1;color:#14532d}.s2{background:var(--chip);color:var(--tx)}.s1{background:var(--risk);color:var(--up)}
+.pick{border:1px solid var(--bd);background:var(--card);border-radius:6px;cursor:pointer;font-size:12px;padding:1px 7px;margin-top:4px;color:var(--mut)}
+.pick.on{background:#c9a227;border-color:#c9a227;color:#fff}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);color:var(--mut);font-weight:700;cursor:pointer;user-select:none;font-size:12px}
+th.s:after{content:" ▼"}th.s.asc:after{content:" ▲"}
+td.l,th.l{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--chip)}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}
+.pos{position:relative;height:6px;background:var(--chip);border-radius:3px;width:70px;display:inline-block;vertical-align:middle}
+.pos i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--acc)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:99000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:30px 12px}
+#modal.on{display:flex}
+.mb{max-width:760px;width:100%;padding:18px 20px}
+.mb h3{margin:0;font-size:19px}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.mg div{background:var(--chip);border-radius:8px;padding:7px 10px}.mg .k{font-size:11.5px;color:var(--mut)}.mg .v{font-weight:800;font-size:15px}
+.rb{background:var(--risk);border:1px solid var(--riskb);border-radius:10px;padding:9px 13px;margin-top:10px;font-size:13px}
+.rb ul{margin:4px 0 0;padding-left:18px}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.bc h4{margin:0 0 4px;font-size:12.5px;color:var(--mut)}
+.bcol{display:flex;align-items:flex-end;gap:6px;height:90px;border-bottom:1px solid var(--bd)}
+.bcol div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;height:100%}
+.bcol span{width:100%;background:var(--bar);border-radius:3px 3px 0 0}
+.bcol span.n{background:var(--barn)}.bcol span.e{background:var(--est)}
+.blb{display:flex;gap:6px}.blb div{flex:1;text-align:center;font-size:10.5px;color:var(--mut)}
+.sbreak{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;font-size:12px;text-align:center}
+.sbreak div{background:var(--chip);border-radius:8px;padding:6px 4px}.sbreak b{display:block;font-size:15px}
+.x{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
+.basket{padding:14px 16px}
+.howto{font-size:13px}.howto li{margin:3px 0}
+.kid{background:var(--good);border:1px solid var(--goodb);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:12px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.bars{grid-template-columns:1fr}.sbreak{grid-template-columns:repeat(3,1fr)}h1{font-size:20px}}
+</style></head>
+<body><div class="w">
+<a class="home" href="/">← Trend Insight 홈</a>
+<h1>🏆 <span class="t">산업별</span> <span class="i">1·2등</span> 대표주</h1>
+<div class="sub">78개 업종의 시가총액 1·2위 · 멀티플·시가총액·현재가·실적·배당 한눈에 · 장기 저가 매집 포트폴리오용 · <span id="upd"></span></div>
+
+<div class="note"><b>먼저 읽을 리스크</b> — ① 여기서 '1·2등'은 <b>업종 내 시가총액 순위</b>입니다. 매출·점유율 1등과 다를 수 있습니다(예: 삼성전자 vs SK하이닉스의 HBM 점유율). ② 업종은 네이버 증권(WICS 기반) 분류라 <b>지주사·복합기업이 사업회사 자리를 차지</b>하는 경우가 있습니다(SK→석유와가스, 한진칼→항공사, 메리츠금융지주→증권). ③ 소형 업종(시총 1조 미만)은 '대표주'라도 유동성·지배력이 약합니다. ④ 1등 기업도 업황 사이클 고점에서 사면 수년간 물립니다 — 그래서 <b>'좋은 회사'와 '좋은 가격'을 따로 채점</b>했습니다. ⑤ 추정 PER·목표가는 증권사 컨센서스로, 사이클 업종에서 가장 크게 틀립니다.</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="ctl">
+  <div class="row">
+    <div class="seg" id="view"><button data-v="card" class="on">업종 카드</button><button data-v="table">전체 표</button><button data-v="basket">내 바구니 <span id="bcnt"></span></button></div>
+    <input type="search" id="q" placeholder="업종·종목 검색 (예: 식품, 반도체, 현대차)">
+    <select id="sort">
+      <option value="sector">정렬: 대분류 순</option>
+      <option value="score">장기 매집 점수 높은 순</option>
+      <option value="mcap">시가총액 큰 순</option>
+      <option value="fper">추정 PER 낮은 순</option>
+      <option value="pbr">PBR 낮은 순</option>
+      <option value="dy">배당률 높은 순</option>
+      <option value="pos">52주 위치 낮은 순</option>
+      <option value="upside">목표가 상승여력 큰 순</option>
+    </select>
+    <button class="btn ghost" id="live" title="서버 시세 API로 현재가를 받아 PER·PBR·배당률·시총을 다시 계산">⟳ 실시간 시세</button>
+  </div>
+  <div class="chips" id="secs"></div>
+  <div class="chips" id="flt">
+    <button class="tg" data-f="r1">1등만</button>
+    <button class="tg" data-f="profit">흑자만</button>
+    <button class="tg" data-f="div">배당 3%↑</button>
+    <button class="tg" data-f="big">시총 1조↑</button>
+    <button class="tg" data-f="buy">매집 점수 70↑</button>
+    <button class="tg" data-f="low">52주 하단 40%</button>
+    <button class="tg" data-f="clean">리스크 플래그 0~1개</button>
+  </div>
+</div>
+
+<div id="out"></div>
+
+<h2>📖 읽는 법</h2>
+<div class="card" style="padding:12px 16px"><ul class="howto">
+<li><b>장기 매집 점수(0~100)</b> = 밸류 30 + 체력 25 + 성장 20 + 배당 10 + 가격위치 15. <span class="sc s4">70↑</span> 매집 우선 · <span class="sc s3">55~69</span> 관심 · <span class="sc s2">40~54</span> 가격 대기 · <span class="sc s1">40↓</span> 주의.</li>
+<li><b>밸류</b>: 추정 PER(없으면 현재 PER) 구간 20점 + PBR÷(ROE/10) 10점 — ROE가 높으면 PBR이 높아도 감점이 적습니다.</li>
+<li><b>사이클 고점 보정</b>: 올해 컨센서스 영업이익이 직전 연도의 2배 이상이면 '이익 급증 — 사이클 고점 주의' 플래그를 달고 밸류 점수에서 6점을 뺍니다. 이익이 정점일 때 PER은 가장 싸 보입니다(밸류 트랩).</li>
+<li><b>체력</b>: ROE·영업이익률·부채비율(금융업은 부채비율 중립 처리). <b>성장</b>: 2년 전 대비 영업이익, 최근 매출 증감, 올해 컨센서스 영업이익 증감.</li>
+<li><b>가격위치</b>: 52주 저가~고가 범위에서 현재가 위치. 하단일수록 점수 ↑. <b>분할매수 관심가</b> = 52주 저가 + 범위×30%.</li>
+<li><b>시총점유</b>: 업종 전체 시가총액 중 해당 종목 비중 — 높을수록 업종 지배력이 큽니다.</li>
+<li>실적은 억원·연간 기준(연결), 'E'는 컨센서스 추정치. 금융업은 매출·영업이익률 정의가 달라 비어 있을 수 있습니다.</li>
+<li>⭐ 버튼으로 종목을 <b>내 바구니</b>에 담으면 바구니 평균 PER·배당률·업종 분산을 계산합니다(이 브라우저에만 저장).</li>
+</ul></div>
+<div class="kid">🧒 <b>쉽게 말하면</b> — 반 친구들 중 달리기 1등, 수학 1등처럼, 과자 회사·반도체 회사·화장품 회사 중에서 가장 큰 회사 두 곳씩을 모아 둔 표예요. 1등 회사는 쉽게 망하지 않지만, 너무 비쌀 때 사면 손해예요. 그래서 '회사가 튼튼한지'와 '지금 값이 싼지'를 점수로 따로 매겨 두었어요. 점수가 높고 값이 내려왔을 때 조금씩 나눠 사서 오래 들고 가는 것이 이 표의 쓰임새예요.</div>
+<div class="sub" style="margin-top:14px">※ 참고용 자료이며 투자 판단과 책임은 이용자 본인에게 있습니다. 출처: 네이버 증권 업종·종목 지표·연간 실적(컨센서스 포함). 갱신 스크립트: tools/industry_leaders_collect.py</div>
+</div>
+
+<div id="modal"><div class="card mb" id="mbody"></div></div>
+
+<script>
+let D=null,ALL=[],VIEW='card',SEC='전체',FL=new Set(),SORTK=null,SORTASC=false;
+const BK='ti_leaders_basket';
+let BASKET=new Set(JSON.parse((()=>{try{return localStorage.getItem(BK)}catch(e){return null}})()||'[]'));
+const $=s=>document.querySelector(s);
+const HOLD=/(지주|홀딩스)$|^(SK|LG|한진칼|삼성물산|CJ|GS|LS|HD현대|한화)$/;
+const FINSEC=new Set(['은행','증권','생명보험','손해보험','카드','기타금융','창업투자']);
+function saveB(){try{localStorage.setItem(BK,JSON.stringify([...BASKET]))}catch(e){}$('#bcnt').textContent=BASKET.size?'('+BASKET.size+')':''}
+const f0=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('ko-KR');
+const f1=n=>n==null||isNaN(n)?'—':(+n).toFixed(1);
+const fpe=n=>n==null||isNaN(n)?'—':n<0?'적자':(+n).toFixed(1);
+const f2=n=>n==null||isNaN(n)?'—':(+n).toFixed(2);
+function won(v){if(v==null)return'—';const jo=v/1e12;return jo>=1?(jo>=100?f0(jo):f1(jo))+'조':f0(v/1e8)+'억'}
+function eok(v){if(v==null)return'—';const a=Math.abs(v);return a>=10000?(v/10000).toFixed(a>=100000?0:1)+'조':f0(v)+'억'}
+function last(s,est){if(!s)return null;const a=s.filter(x=>x.est===!!est&&x.v!=null);return a.length?a[a.length-1]:null}
+function prevAct(s,k){if(!s)return null;const a=s.filter(x=>!x.est&&x.v!=null);return a.length>k?a[a.length-1-k]:null}
+
+function derive(l,ind){
+  const F=l.fin||{};
+  const r=last(F['매출액']),o=last(F['영업이익']),n=last(F['당기순이익']);
+  l.rev=r&&r.v;l.op=o&&o.v;l.ni=n&&n.v;l.fy=o?o.p:(n?n.p:'');
+  l.opm=(last(F['영업이익률'])||{}).v;l.roe=(last(F['ROE'])||{}).v;l.debt=(last(F['부채비율'])||{}).v;
+  const fo=last(F['영업이익'],true),fr=last(F['매출액'],true);l.fop=fo&&fo.v;l.frev=fr&&fr.v;l.fyE=fo?fo.p:'';
+  const o1=prevAct(F['영업이익'],1),o2=prevAct(F['영업이익'],2),r1=prevAct(F['매출액'],1);
+  l.opYoY=(l.op!=null&&o1&&o1.v>0)?(l.op/o1.v-1)*100:null;
+  l.op2y=(l.op!=null&&o2&&o2.v>0)?(l.op/o2.v-1)*100:null;
+  l.revYoY=(l.rev!=null&&r1&&r1.v>0)?(l.rev/r1.v-1)*100:null;
+  l.fopG=(l.fop!=null&&l.op>0)?(l.fop/l.op-1)*100:null;
+  l.ind=ind.name;l.sector=ind.sector;l.fin_=FINSEC.has(ind.name);
+  recalc(l);
+}
+function recalc(l){
+  l.pos=(l.hi52&&l.lo52&&l.hi52>l.lo52&&l.price)?Math.max(0,Math.min(1,(l.price-l.lo52)/(l.hi52-l.lo52))):null;
+  l.upside=(l.target&&l.price)?(l.target/l.price-1)*100:null;
+  l.buyAt=(l.hi52&&l.lo52)?l.lo52+(l.hi52-l.lo52)*0.3:null;
+  score(l);flags(l);
+}
+function score(l){
+  const pe=(l.fper>0?l.fper:(l.per>0?l.per:null));
+  let v=0;if(pe!=null)v+=pe<=8?20:pe<=12?16:pe<=18?11:pe<=25?6:pe<=40?3:0;
+  if(l.pbr!=null&&l.roe>0){const q=l.pbr/(l.roe/10);v+=q<=0.8?10:q<=1.2?7:q<=2?4:1}
+  l.peak=l.fopG!=null&&l.fopG>=100&&l.op>0;if(l.peak)v=Math.max(0,v-6);
+  let q=0;const roe=l.roe;if(roe!=null)q+=roe>=15?10:roe>=10?7:roe>=5?4:0;
+  if(l.opm!=null)q+=l.opm>=20?8:l.opm>=10?6:l.opm>=5?3:0;else if(l.fin_)q+=4;
+  if(l.fin_)q+=5;else if(l.debt!=null)q+=l.debt<=100?7:l.debt<=200?4:0;
+  let g=0;if(l.op2y!=null)g+=l.op2y>0?8:0;if(l.revYoY!=null)g+=l.revYoY>=0?4:0;
+  if(l.fopG!=null)g+=l.fopG>=20?8:l.fopG>=0?5:0;
+  let d=0;const dy=l.dy||0;d=dy>=5?10:dy>=3?7:dy>=1.5?4:dy>0?2:0;
+  let p=0;if(l.pos!=null)p=l.pos<=0.3?15:l.pos<=0.5?10:l.pos<=0.7?6:l.pos<=0.9?3:0;
+  l.sv=[v,q,g,d,p];l.score=v+q+g+d+p;
+}
+function flags(l){
+  const f=[];
+  if((l.op!=null&&l.op<0)||(l.ni!=null&&l.ni<0))f.push('적자');
+  if(l.opYoY!=null&&l.opYoY<=-20)f.push('영업익 '+f0(l.opYoY)+'%');
+  if(l.fopG!=null&&l.fopG<0)f.push('컨센 이익 감소');
+  if(l.peak)f.push('이익 급증 — 사이클 고점 주의');
+  if(!l.fin_&&l.debt!=null&&l.debt>200)f.push('부채비율 '+f0(l.debt)+'%');
+  const pe=l.fper>0?l.fper:l.per;if(pe>40)f.push('PER '+f0(pe)+'배');
+  if(l.pos!=null&&l.pos>=0.85)f.push('52주 고점권');
+  if(!l.dy)f.push('무배당');
+  if(HOLD.test(l.name))f.push('지주·복합');
+  if(l.mcap<5e11)f.push('소형(5천억↓)');
+  l.flags=f;
+}
+function scls(s){return s>=70?'s4':s>=55?'s3':s>=40?'s2':'s1'}
+
+fetch('data/industry-leaders.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
+  D=d;$('#upd').textContent='기준 '+d.updated;
+  d.industries.forEach(ind=>ind.leaders.forEach(l=>{derive(l,ind);ALL.push(l)}));
+  $('#secs').innerHTML=['전체',...d.sectors].map(s=>`<button class="${s==='전체'?'on':''}" data-s="${s}">${s}</button>`).join('');
+  saveB();render();liveRefresh(true);
+}).catch(e=>{$('#out').innerHTML='<div class="note">데이터를 불러오지 못했습니다: '+e+'</div>'});
+
+function pass(l){
+  const q=$('#q').value.trim();
+  if(q&&!(l.name.includes(q)||l.ind.includes(q)||l.sector.includes(q)||l.code===q))return false;
+  if(SEC!=='전체'&&l.sector!==SEC)return false;
+  if(FL.has('r1')&&l.rank!==1)return false;
+  if(FL.has('profit')&&!(l.ni>0&&l.op>0||(l.fin_&&l.ni>0)))return false;
+  if(FL.has('div')&&!(l.dy>=3))return false;
+  if(FL.has('big')&&!(l.mcap>=1e12))return false;
+  if(FL.has('buy')&&!(l.score>=70))return false;
+  if(FL.has('low')&&!(l.pos!=null&&l.pos<=0.4))return false;
+  if(FL.has('clean')&&!(l.flags.length<=1))return false;
+  return true;
+}
+const SK={score:l=>-l.score,mcap:l=>-l.mcap,fper:l=>{const p=l.fper>0?l.fper:l.per>0?l.per:1e9;return p},pbr:l=>l.pbr??1e9,dy:l=>-(l.dy||0),pos:l=>l.pos??9,upside:l=>-(l.upside??-1e9)};
+
+function kpis(list){
+  const n=list.length,avg=a=>{a=a.filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+  const med=a=>{a=a.filter(x=>x!=null&&x>0).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
+  $('#kpis').innerHTML=[
+    ['표시 종목',n+'개'],['업종 수',new Set(list.map(l=>l.ind)).size+'개'],
+    ['PER 중앙값(추정)',f1(med(list.map(l=>l.fper>0?l.fper:l.per)))+'배'],
+    ['PBR 중앙값',f2(med(list.map(l=>l.pbr)))+'배'],
+    ['평균 배당률',f2(avg(list.map(l=>l.dy||0)))+'%'],
+    ['매집 70점↑',list.filter(l=>l.score>=70).length+'개']
+  ].map(([k,v])=>`<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+}
+
+function ldHTML(l){
+  const ch=l.chg==null?'':`<small class="${l.chg>0?'up':l.chg<0?'dn':'mut'}">${l.chg>0?'+':''}${f2(l.chg)}%</small>`;
+  return `<div class="ld" data-c="${l.code}">
+   <div class="rk ${l.rank===2?'r2':''}">${l.rank}</div>
+   <div><div class="nm">${l.name}<small>${l.market} · 점유 ${f1(l.share)}%</small></div>
+    <div class="mini"><span>시총 <b>${won(l.mcap)}</b></span><span>PER <b>${fpe(l.per)}</b>/<b>${fpe(l.fper)}E</b></span><span>PBR <b>${f2(l.pbr)}</b></span><span>배당 <b>${l.dy?f2(l.dy)+'%':'—'}</b></span>
+    <span>매출 <b>${eok(l.rev)}</b></span><span>영익 <b>${eok(l.op)}</b></span><span>OPM <b>${f1(l.opm)}%</b></span><span>순익 <b>${eok(l.ni)}</b></span></div>
+    <div class="flags">${l.flags.map(x=>`<span class="fl">${x}</span>`).join('')}</div></div>
+   <div class="px">${f0(l.price)}원${ch}<div style="margin-top:3px"><span class="sc ${scls(l.score)}" title="장기 매집 점수">${l.score}</span></div>
+    <button class="pick ${BASKET.has(l.code)?'on':''}" data-p="${l.code}">⭐ 담기</button></div></div>`;
+}
+
+function render(){
+  const list=ALL.filter(pass);kpis(list);
+  if(VIEW==='card')renderCards(list);else if(VIEW==='table')renderTable(list);else renderBasket();
+}
+function renderCards(list){
+  const s=$('#sort').value;
+  if(s!=='sector'){
+    const L=[...list].sort((a,b)=>SK[s](a)-SK[s](b));
+    $('#out').innerHTML=`<div class="sec"><h2>정렬 결과 <span class="cnt">${L.length}종목</span></h2><div class="grid">${L.map(l=>`<div class="card ind"><div class="hd"><b>${l.ind}</b><span>${l.sector}</span></div>${ldHTML(l)}</div>`).join('')}</div></div>`;return;
+  }
+  const by={};D.industries.forEach(ind=>{const ls=ind.leaders.filter(l=>list.includes(l));if(ls.length)(by[ind.sector]=by[ind.sector]||[]).push([ind,ls])});
+  $('#out').innerHTML=D.sectors.filter(s=>by[s]).map(s=>`<div class="sec"><h2>${s} <span class="cnt">${by[s].length}개 업종</span></h2><div class="grid">${
+    by[s].map(([ind,ls])=>`<div class="card ind"><div class="hd"><b>${ind.name}</b><span>${ind.count}종목 · 업종시총 ${won(ind.mcap_total)}</span></div>${ls.map(ldHTML).join('')}</div>`).join('')}</div></div>`).join('')||'<div class="note">조건에 맞는 종목이 없습니다.</div>';
+}
+const COLS=[['sector','대분류','l',l=>l.sector],['ind','업종','l',l=>l.ind],['rank','순위','',l=>l.rank],['name','종목','l',l=>l.name],
+ ['price','현재가','',l=>l.price,f0],['chg','등락%','',l=>l.chg,f2],['mcap','시총','',l=>l.mcap,won],['share','점유%','',l=>l.share,f1],
+ ['per','PER','',l=>l.per,fpe],['fper','추정PER','',l=>l.fper,fpe],['pbr','PBR','',l=>l.pbr,f2],['roe','ROE%','',l=>l.roe,f1],
+ ['rev','매출','',l=>l.rev,eok],['op','영업이익','',l=>l.op,eok],['opm','OPM%','',l=>l.opm,f1],['ni','순이익','',l=>l.ni,eok],
+ ['fopG','E영익증감%','',l=>l.fopG,f0],['dy','배당%','',l=>l.dy,f2],['debt','부채%','',l=>l.debt,f0],
+ ['pos','52주위치','',l=>l.pos,null],['buyAt','관심가','',l=>l.buyAt,f0],['upside','목표괴리%','',l=>l.upside,f0],['score','매집점수','',l=>l.score,null],['flags','리스크','l',l=>l.flags.length,null]];
+function renderTable(list){
+  let L=[...list];
+  if(SORTK){const c=COLS.find(c=>c[0]===SORTK);L.sort((a,b)=>{let x=c[3](a),y=c[3](b);if(x==null)return 1;if(y==null)return -1;if(typeof x==='string')return SORTASC?x.localeCompare(y):y.localeCompare(x);return SORTASC?x-y:y-x})}
+  else{const s=$('#sort').value;if(s!=='sector')L.sort((a,b)=>SK[s](a)-SK[s](b))}
+  $('#out').innerHTML=`<div class="card tw" style="margin-top:12px;max-height:75vh"><table><thead><tr><th class="l">⭐</th>${COLS.map(c=>`<th data-k="${c[0]}" class="${c[2]} ${SORTK===c[0]?'s'+(SORTASC?' asc':''):''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${
+   L.map(l=>`<tr data-c="${l.code}"><td class="l"><button class="pick ${BASKET.has(l.code)?'on':''}" data-p="${l.code}" style="margin:0">⭐</button></td>${COLS.map(c=>{const v=c[3](l);
+    if(c[0]==='pos')return `<td>${l.pos==null?'—':`<span class="pos"><i style="left:calc(${(l.pos*100).toFixed(0)}% - 2px)"></i></span> ${f0(l.pos*100)}%`}</td>`;
+    if(c[0]==='score')return `<td><span class="sc ${scls(l.score)}">${l.score}</span></td>`;
+    if(c[0]==='flags')return `<td class="l">${l.flags.map(x=>`<span class="fl">${x}</span>`).join(' ')}</td>`;
+    if(c[0]==='chg'||c[0]==='fopG'||c[0]==='upside')return `<td class="${v>0?'up':v<0?'dn':''}">${c[4](v)}</td>`;
+    if(c[0]==='name')return `<td class="l"><b>${v}</b></td>`;
+    return `<td class="${c[2]}">${c[4]?c[4](v):v}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function renderBasket(){
+  const L=ALL.filter(l=>BASKET.has(l.code));
+  if(!L.length){$('#out').innerHTML='<div class="note" style="margin-top:14px">바구니가 비었습니다. 업종 카드나 전체 표에서 ⭐ 담기를 눌러 장기 보유 후보를 모아 보세요.</div>';return}
+  const avg=a=>{a=a.filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+  const pes=L.map(l=>l.fper>0?l.fper:l.per>0?l.per:null).filter(x=>x);
+  const hpe=pes.length?pes.length/pes.reduce((s,x)=>s+1/x,0):null;
+  const secs={};L.forEach(l=>secs[l.sector]=(secs[l.sector]||0)+1);
+  const maxS=Math.max(...Object.values(secs));const risky=L.filter(l=>l.flags.length>=3);
+  const warn=[];if(maxS/L.length>0.4&&L.length>=3)warn.push(`대분류 쏠림 — ${Object.entries(secs).sort((a,b)=>b[1]-a[1])[0][0]} 비중 ${f0(maxS/L.length*100)}% (동일가중 기준). 같은 사이클에 함께 흔들립니다.`);
+  if(risky.length)warn.push(`리스크 플래그 3개 이상: ${risky.map(l=>l.name).join(', ')}`);
+  const hot=L.filter(l=>l.pos!=null&&l.pos>=0.85);if(hot.length)warn.push(`52주 고점권(지금 사면 비싼 구간): ${hot.map(l=>l.name).join(', ')} — 관심가까지 대기 권장`);
+  if(L.length<8)warn.push(`종목 수 ${L.length}개 — 장기 1·2등 바구니는 8~15개, 대분류 5개 이상이 분산 효과가 큽니다.`);
+  $('#out').innerHTML=`<div class="card basket" style="margin-top:14px">
+   ${warn.length?`<div class="rb" style="margin-top:0"><b>⚠ 바구니 점검(불리한 점 먼저)</b><ul>${warn.map(w=>`<li>${w}</li>`).join('')}</ul></div>`:''}
+   <div class="mg"><div><div class="k">종목 수</div><div class="v">${L.length}</div></div><div><div class="k">대분류 수</div><div class="v">${Object.keys(secs).length}</div></div>
+   <div><div class="k">PER(조화평균)</div><div class="v">${f1(hpe)}배</div></div><div><div class="k">평균 PBR</div><div class="v">${f2(avg(L.map(l=>l.pbr)))}</div></div>
+   <div><div class="k">평균 배당률</div><div class="v">${f2(avg(L.map(l=>l.dy||0)))}%</div></div><div><div class="k">평균 매집점수</div><div class="v">${f0(avg(L.map(l=>l.score)))}</div></div>
+   <div><div class="k">평균 52주 위치</div><div class="v">${f0(avg(L.map(l=>l.pos))*100)}%</div></div><div><div class="k">관심가 이하 종목</div><div class="v">${L.filter(l=>l.buyAt&&l.price<=l.buyAt).length}</div></div></div>
+   <div class="row" style="margin-bottom:8px"><button class="btn" id="cp">목록 복사</button><button class="btn ghost" id="csv">CSV 다운로드</button><button class="btn ghost" id="clr">바구니 비우기</button></div>
+   <div class="sub">대분류 분포: ${Object.entries(secs).map(([s,n])=>s+' '+n).join(' · ')}</div></div>`+
+   `<div class="grid" style="margin-top:12px">${L.sort((a,b)=>b.score-a.score).map(l=>`<div class="card ind"><div class="hd"><b>${l.ind}</b><span>관심가 ${f0(l.buyAt)}원 · 현재가 대비 ${l.buyAt?f0((l.buyAt/l.price-1)*100):'—'}%</span></div>${ldHTML(l)}</div>`).join('')}</div>`;
+  $('#cp').onclick=()=>{const t=L.map(l=>`${l.name}(${l.code}) ${l.ind} ${l.rank}등 | 현재가 ${f0(l.price)} | 추정PER ${f1(l.fper)} | PBR ${f2(l.pbr)} | 배당 ${f2(l.dy)}% | 관심가 ${f0(l.buyAt)} | 점수 ${l.score}`).join('\n');navigator.clipboard&&navigator.clipboard.writeText(t);$('#cp').textContent='복사됨 ✓'};
+  $('#csv').onclick=()=>{const h=COLS.map(c=>c[1]);const rows=L.map(l=>COLS.map(c=>{let v=c[3](l);if(c[0]==='flags')v=l.flags.join('/');return v==null?'':String(v).replace(/,/g,' ')}));
+    const b=new Blob(['﻿'+[h,...rows].map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='industry-leaders-basket.csv';a.click()};
+  $('#clr').onclick=()=>{if(confirm('바구니를 비울까요?')){BASKET.clear();saveB();render()}};
+}
+
+function bars(title,s){
+  if(!s)return'';const a=s.filter(x=>x.v!=null);if(!a.length)return'';
+  const mx=Math.max(...a.map(x=>Math.abs(x.v)))||1;
+  return `<div class="bc"><h4>${title} (억원)</h4><div class="bcol">${s.map(x=>`<div>${x.v==null?'':`<em style="font-style:normal">${eok(x.v)}</em><span class="${x.est?'e':x.v<0?'n':''}" style="height:${Math.max(2,Math.abs(x.v)/mx*70)}%"></span>`}</div>`).join('')}</div><div class="blb">${s.map(x=>`<div>${x.p.slice(2)}${x.est?'E':''}</div>`).join('')}</div></div>`;
+}
+function openM(code){
+  const l=ALL.find(x=>x.code===code);if(!l)return;const F=l.fin||{};
+  const peers=ALL.filter(x=>x.ind===l.ind&&x.code!==l.code);
+  $('#mbody').innerHTML=`<button class="x" id="mx">×</button>
+   <div class="sub">${l.sector} › ${l.ind} · 업종 ${l.rank}등 · ${l.market} ${l.code}</div>
+   <h3>${l.name} <span class="sc ${scls(l.score)}">${l.score}</span></h3>
+   <div style="font-size:20px;font-weight:800;margin-top:4px">${f0(l.price)}원 <small class="${l.chg>0?'up':l.chg<0?'dn':'mut'}" style="font-size:13px">${l.chg>0?'+':''}${f2(l.chg)}%</small></div>
+   <div class="rb"><b>⚠ 불리한 점 먼저</b>${l.flags.length?`<ul>${l.flags.map(x=>`<li>${x}</li>`).join('')}</ul>`:' — 자동 점검 플래그 없음. 그래도 업황 사이클·지배구조·환율 노출은 별도 확인 필요.'}</div>
+   <div class="mg">
+    <div><div class="k">시가총액</div><div class="v">${won(l.mcap)}</div></div><div><div class="k">업종 시총 점유</div><div class="v">${f1(l.share)}%</div></div>
+    <div><div class="k">PER / 추정 PER</div><div class="v">${fpe(l.per)} / ${fpe(l.fper)}</div></div><div><div class="k">PBR / ROE</div><div class="v">${f2(l.pbr)} / ${f1(l.roe)}%</div></div>
+    <div><div class="k">EPS / 추정 EPS</div><div class="v">${f0(l.eps)} / ${f0(l.feps)}</div></div><div><div class="k">BPS</div><div class="v">${f0(l.bps)}</div></div>
+    <div><div class="k">배당률 / DPS</div><div class="v">${l.dy?f2(l.dy)+'%':'—'} / ${f0(l.dps)}</div></div><div><div class="k">부채비율</div><div class="v">${f0(l.debt)}%</div></div>
+    <div><div class="k">52주 범위</div><div class="v" style="font-size:13px">${f0(l.lo52)} ~ ${f0(l.hi52)}</div></div><div><div class="k">52주 위치</div><div class="v">${l.pos==null?'—':f0(l.pos*100)+'%'}</div></div>
+    <div><div class="k">분할매수 관심가</div><div class="v">${f0(l.buyAt)}</div></div><div><div class="k">목표가(컨센) / 괴리</div><div class="v" style="font-size:13px">${f0(l.target)} / ${l.upside==null?'—':f0(l.upside)+'%'}</div></div>
+    <div><div class="k">외국인 소진율</div><div class="v">${f1(l.frgn)}%</div></div><div><div class="k">${l.fyE||'올해E'} 영업익 증감</div><div class="v ${l.fopG>0?'up':l.fopG<0?'dn':''}">${l.fopG==null?'—':f0(l.fopG)+'%'}</div></div>
+   </div>
+   <h4 style="margin:8px 0 2px">장기 매집 점수 분해</h4>
+   <div class="sbreak">${['밸류/30','체력/25','성장/20','배당/10','가격위치/15'].map((t,i)=>`<div>${t}<b>${l.sv[i]}</b></div>`).join('')}</div>
+   <h4 style="margin:14px 0 2px">연간 실적 추이 <span class="mut" style="font-weight:400;font-size:12px">(연한 파랑 = 컨센서스 추정)</span></h4>
+   <div class="bars">${bars('매출액',F['매출액'])}${bars('영업이익',F['영업이익'])}${bars('당기순이익',F['당기순이익'])}</div>
+   ${l.desc?`<p class="sub" style="margin-top:12px">${l.desc}…</p>`:''}
+   ${peers.length?`<p class="sub">같은 업종 ${peers[0].rank}등: <a href="#" data-o="${peers[0].code}"><b>${peers[0].name}</b></a> — 시총 ${won(peers[0].mcap)}, 추정PER ${f1(peers[0].fper)}, 점수 ${peers[0].score}</p>`:''}
+   <div class="row" style="margin-top:10px"><button class="btn" data-p="${l.code}">${BASKET.has(l.code)?'⭐ 바구니에서 빼기':'⭐ 바구니 담기'}</button>
+   <a class="btn ghost" style="text-decoration:none" href="/stock-hub.html?code=${l.code}">종목 360° 분석</a>
+   <a class="btn ghost" style="text-decoration:none" href="https://m.stock.naver.com/domestic/stock/${l.code}" target="_blank" rel="noopener">네이버 증권</a></div>`;
+  $('#modal').classList.add('on');
+}
+
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-p]');if(p){e.stopPropagation();const c=p.dataset.p;BASKET.has(c)?BASKET.delete(c):BASKET.add(c);saveB();render();if($('#modal').classList.contains('on'))openM(c);return}
+  const o=e.target.closest('[data-o]');if(o){e.preventDefault();openM(o.dataset.o);return}
+  if(e.target.id==='mx'||e.target.id==='modal'){$('#modal').classList.remove('on');return}
+  const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;if(SORTK===k)SORTASC=!SORTASC;else{SORTK=k;SORTASC=false}render();return}
+  const r=e.target.closest('[data-c]');if(r){openM(r.dataset.c);return}
+  const v=e.target.closest('#view button');if(v){VIEW=v.dataset.v;document.querySelectorAll('#view button').forEach(b=>b.classList.toggle('on',b===v));render();return}
+  const s=e.target.closest('#secs button');if(s){SEC=s.dataset.s;document.querySelectorAll('#secs button').forEach(b=>b.classList.toggle('on',b===s));render();return}
+  const f=e.target.closest('#flt button');if(f){const k=f.dataset.f;FL.has(k)?FL.delete(k):FL.add(k);f.classList.toggle('on');render();return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+$('#q').addEventListener('input',render);$('#sort').addEventListener('change',()=>{SORTK=null;render()});
+$('#live').addEventListener('click',()=>liveRefresh(false));
+
+async function liveRefresh(silent){
+  const btn=$('#live');btn.disabled=true;let done=0,ok=0;const q=[...ALL];
+  async function worker(){while(q.length){const l=q.shift();try{
+    const r=await fetch('/api/cockpit/quote/'+l.code);const j=await r.json();const d=j&&j.data;
+    if(j.ok&&d&&d.price){const old=l.price;l.price=d.price;if(d.change_rate!=null)l.chg=d.change_rate;
+      if(old)l.mcap=l.mcap*d.price/old;
+      if(l.eps>0)l.per=l.price/l.eps;if(l.feps>0)l.fper=l.price/l.feps;if(l.bps>0)l.pbr=l.price/l.bps;if(l.dps>0)l.dy=l.dps/l.price*100;
+      recalc(l);ok++}}catch(e){}
+    done++;btn.textContent=`⟳ 시세 ${done}/${ALL.length}`}}
+  await Promise.all(Array.from({length:6},worker));
+  btn.disabled=false;btn.textContent=ok?'⟳ 실시간 반영됨':'⟳ 실시간 시세';
+  if(ok){const t=new Date();$('#upd').textContent=`재무 기준 ${D.updated} · 시세 ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 반영(${ok}종목)`}
+  // 업종 점유율 재계산(1·2등 시총 변동분만 반영 — 업종 합계는 수집 시점 기준)
+  render();
+}
+</script>
+</body></html>
