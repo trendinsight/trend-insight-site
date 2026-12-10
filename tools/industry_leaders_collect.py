@@ -5,9 +5,13 @@
 → 종목별 시세·밸류(PER/PBR/EPS/BPS/배당)·연간 실적(3년 실적 + 올해 컨센서스) 수집
 → data/industry-leaders.json 저장.
 
-사용:  python tools/industry_leaders_collect.py [--out data/industry-leaders.json]
+사용:
+  python tools/industry_leaders_collect.py                 # 분기 1회: 재무·1·2등 재선정 (업종 히스토리는 기존 파일에서 이어받음)
+  python tools/industry_leaders_collect.py --backfill 130  # 업종 일별 등락(시총가중)·상승비율 히스토리 백필
+  python tools/industry_leaders_collect.py --daily         # 매 거래일: 현재가·등락률·시총·업종 히스토리만 갱신(요청 3회)
+결과 파일을 main 에 커밋하면 사이트에 반영된다.
 """
-import argparse, json, re, time, datetime, concurrent.futures as cf
+import argparse, json, os, re, time, datetime, concurrent.futures as cf
 import urllib.request
 
 UA = {"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}
@@ -99,10 +103,124 @@ def stock_detail(code):
     }
 
 
+
+
+def chart(code, n):
+    req = urllib.request.Request(f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count={n}&requestType=0", headers=UA)
+    with urllib.request.urlopen(req, timeout=20) as r:
+        t = r.read().decode("euc-kr", "ignore")
+    return [(m[0], float(m[1])) for m in re.findall(r'data="(\d{8})\|[^|]*\|[^|]*\|[^|]*\|([^|]+)\|', t)]
+
+
+def backfill(groups, days):
+    """업종별 일별 시총가중 등락률·상승종목비율 — 네이버 업종 등락률(시총가중)과 같은 정의"""
+    cons, mvnow = {}, {}
+    with cf.ThreadPoolExecutor(4) as ex:
+        for g, st in zip(groups, ex.map(lambda g: group_stocks(g["no"]), groups)):
+            cons[g["name"]] = [s["itemCode"] for s in st if s.get("stockEndType") == "stock"]
+            for s in st:
+                mvnow[s["itemCode"]] = float(s.get("marketValueRaw") or 0)
+    codes = sorted({c for v in cons.values() for c in v})
+    with cf.ThreadPoolExecutor(8) as ex:
+        ch = dict(zip(codes, ex.map(lambda c: _safe(chart, c, days + 2), codes)))
+    alld = sorted({d for v in ch.values() if isinstance(v, list) for d, _ in v})[-days:]
+    hist = {}
+    for name, cs in cons.items():
+        rows = []
+        for i, d in enumerate(alld):
+            if i == 0:
+                continue
+            pd = alld[i - 1]; rs = []; ws = []
+            for c in cs:
+                v = ch.get(c)
+                if not isinstance(v, list) or not v:
+                    continue
+                m = dict(v); last = v[-1][1]
+                if d in m and pd in m and m[pd] > 0 and last > 0:
+                    rs.append(m[d] / m[pd] - 1)
+                    ws.append(mvnow.get(c, 0) * m[pd] / last)   # 전일 시총 가중(네이버 업종 등락률과 같은 시총가중)
+            if rs and sum(ws) > 0:
+                cw = sum(r * w for r, w in zip(rs, ws)) / sum(ws)
+                rows.append([d, round(cw * 100, 2), round(sum(1 for x in rs if x > 0) / len(rs), 3)])
+        hist[name] = rows
+    print(f"backfill: {len(codes)} stocks, {len(alld)-1} days")
+    return hist
+
+
+def daily(out):
+    """기존 파일을 읽어 1·2등 시세·시총·밸류 재계산 + 업종 히스토리 1일 추가(같은 날짜면 덮어쓰기)"""
+    base = json.load(open(out, encoding="utf-8"))
+    G = {g["name"]: g for g in get("https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=100")["groups"]}
+    codes = [l["code"] for i in base["industries"] for l in i["leaders"]]
+    Q = {}
+    for k in range(0, len(codes), 80):
+        for d in get("https://polling.finance.naver.com/api/realtime/domestic/stock/" + ",".join(codes[k:k + 80])).get("datas", []):
+            Q[d["itemCode"]] = d
+    ymd, n = None, 0
+    for ind in base["industries"]:
+        old = sum(l.get("mcap") or 0 for l in ind["leaders"])
+        for l in ind["leaders"]:
+            d = Q.get(l["code"])
+            price = num(d.get("closePriceRaw") or d.get("closePrice")) if d else None
+            if not price:
+                continue
+            cr = num(d.get("fluctuationsRatioRaw") or d.get("fluctuationsRatio"))
+            neg = str((d.get("compareToPreviousPrice") or {}).get("code")) in ("4", "5")
+            l["price"] = price
+            l["chg"] = None if cr is None else (-abs(cr) if neg else abs(cr))
+            mv = num(d.get("marketValueFullRaw"))
+            if mv:
+                l["mcap"] = mv
+            if (l.get("eps") or 0) > 0: l["per"] = round(price / l["eps"], 2)
+            if (l.get("feps") or 0) > 0: l["fper"] = round(price / l["feps"], 2)
+            if (l.get("bps") or 0) > 0: l["pbr"] = round(price / l["bps"], 2)
+            if (l.get("dps") or 0) > 0: l["dy"] = round(l["dps"] / price * 100, 2)
+            if l.get("hi52") is not None and price > l["hi52"]: l["hi52"] = price
+            if l.get("lo52") is not None and price < l["lo52"]: l["lo52"] = price
+            t = str(d.get("localTradedAt") or "")[:10].replace("-", "")
+            if re.fullmatch(r"\d{8}", t) and (ymd is None or t > ymd):
+                ymd = t
+            n += 1
+        g = G.get(ind["name"])
+        new = sum(l.get("mcap") or 0 for l in ind["leaders"])
+        if g:
+            cr = num(g.get("changeRate")) or 0
+            ind["mcap_total"] = new + max(0, (ind.get("mcap_total") or 0) - old) * (1 + cr / 100)
+            ind["count"] = g.get("totalCount") or ind.get("count")
+            ind["_t"] = [cr, round(g["riseCount"] / g["totalCount"], 3) if g.get("totalCount") else None]
+        for l in ind["leaders"]:
+            if ind.get("mcap_total"):
+                l["share"] = round(l["mcap"] / ind["mcap_total"] * 100, 1)
+    if not n:
+        raise SystemExit("시세 수신 0건")
+    for ind in base["industries"]:
+        t = ind.pop("_t", None)
+        if not t or not ymd:
+            continue
+        h = ind.setdefault("h", [])
+        row = [ymd, t[0], t[1]]
+        if h and h[-1][0] == ymd:
+            h[-1] = row
+        elif not h or h[-1][0] < ymd:
+            h.append(row)
+        del h[:-130]
+    kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    base["price_updated"] = kst.strftime("%Y-%m-%d %H:%M")
+    base["price_date"] = ymd
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(base, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"daily: quotes={n} trade_date={ymd} -> {out}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="data/industry-leaders.json")
+    ap.add_argument("--backfill", type=int, default=0, help="업종 히스토리 백필 일수(0=기존 파일에서 이어받음)")
+    ap.add_argument("--daily", action="store_true", help="시세·업종 히스토리만 갱신(재무 유지)")
     a = ap.parse_args()
+    if a.daily:
+        daily(a.out)
+        return
     groups = get("https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=100")["groups"]
     groups = [g for g in groups if g["name"] not in SKIP_GROUPS]
 
@@ -140,7 +258,14 @@ def main():
     order = list(SECTOR)
     inds.sort(key=lambda x: (order.index(x["sector"]) if x["sector"] in order else 99, -x["mcap_total"]))
     kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
-    out = {"updated": kst.strftime("%Y-%m-%d %H:%M"), "source": "네이버 증권 업종 분류(WICS 기반)·종목 지표·연간 실적",
+    if a.backfill:
+        hist = backfill(groups, a.backfill)
+    else:
+        lb = json.load(open(a.out, encoding="utf-8")) if os.path.exists(a.out) else {}
+        hist = {i["name"]: i.get("h", []) for i in lb.get("industries", [])}
+    for ind in inds:
+        ind["h"] = hist.get(ind["name"], [])[-130:]
+    out = {"updated": kst.strftime("%Y-%m-%d %H:%M"), "price_updated": kst.strftime("%Y-%m-%d %H:%M"), "source": "네이버 증권 업종 분류(WICS 기반)·종목 지표·연간 실적",
            "sectors": order, "industries": inds}
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

@@ -2866,6 +2866,8 @@ export default {
       // 시장 온도계는 거래일 16:00 KST 1회만, 코인 온도계는 주말 포함 매일 16:00 KST
       if (weekday) ctx.waitUntil(updateGauge(env));
       ctx.waitUntil(updateCryptoGauge(env));
+      // 산업별 1·2등 대표주 — 현재가·등락률·시총·업종 히스토리 매일 갱신(휴장일은 같은 날짜 덮어쓰기)
+      ctx.waitUntil(ldDaily(env).catch(e => console.log("leaders", e && e.message)));
     }
     if (weekday) ctx.waitUntil(slRefresh(env, { notify: true, session }));
     // 매주 월요일 16:00 KST — 회원 보유종목 주간 집계 텔레그램
@@ -5205,6 +5207,10 @@ async function handleBoard(req, url, env, ctx) {
     if (!(await boardAuth(req, env))) return boardJson(401, { ok: false, error: "인증 실패 — Authorization: Bearer <git_token> 필요" });
     const source = (req.headers.get("x-board-source-skill") || "").slice(0, 60) || null;
 
+    if (name === LD_NAME && op === "daily" && req.method === "POST") {
+      return boardJson(200, await ldDaily(env, url.origin));
+    }
+
     if (req.method === "DELETE" || op === "reset") {
       await boardRetire(env, name, "reset" + (source ? ":" + source : ""));
       return boardJson(200, { ok: true, name, source: "static" });
@@ -5244,6 +5250,98 @@ async function handleBoard(req, url, env, ctx) {
   } catch (e) {
     return boardJson(500, { ok: false, error: String(e && e.message || e) });
   }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 산업별 1·2등 대표주 — 일일 시세 갱신 (2026-12-10)
+//  매일 16:00 KST 크론(0 7 * * *): 네이버 업종 목록 1회 + 실시간 시세 일괄 2회 → 서브리퀘스트 3개
+//  · 1·2등 150종목 현재가·등락률·시가총액 갱신, PER/추정PER/PBR/배당률을 새 가격으로 재계산, 52주 고저 갱신
+//  · 업종 일별 히스토리(h: [YYYYMMDD, 시총가중 등락%, 상승종목비율]) 추가 → 페이지가 주도 업종(★) 판정
+//  · 재무(매출·이익·EPS 등)는 분기 1회 tools/industry_leaders_collect.py 가 갱신(정적 파일 커밋 → KV 본 자동 은퇴)
+//  · 결과는 보드 KV(board:industry-leaders)에 저장 → /data/industry-leaders.json 이 즉시 최신본 서빙
+//  수동 실행: POST /api/board/industry-leaders/daily (Bearer git_token)
+// ════════════════════════════════════════════════════════════════════
+const LD_NAME = "industry-leaders";
+// ASSETS 바인딩은 호스트를 보지 않으므로 크론(요청 없음)에서는 임의 origin 으로 정적 파일을 읽는다
+async function ldDaily(env, origin = "https://assets.local") {
+  const N = v => { const x = parseFloat(String(v ?? "").replace(/[,%배원\s+]/g, "")); return isFinite(x) ? x : null; };
+  const staticSha = await boardStaticSha(env, origin, LD_NAME);
+  let base = null;
+  const meta = await env.GAUGE_KV.get("boardmeta:" + LD_NAME, "json");
+  if (meta && (meta.static_sha || null) === (staticSha || null)) {
+    const t = await env.GAUGE_KV.get("board:" + LD_NAME);
+    if (t) base = JSON.parse(t);
+  }
+  if (!base) {
+    const r = await env.ASSETS.fetch(new Request(origin + "/data/" + LD_NAME + ".json"));
+    if (r.status !== 200) throw new Error("industry-leaders 정적 파일 없음");
+    base = await r.json();
+  }
+  const H = { "user-agent": "Mozilla/5.0", referer: "https://m.stock.naver.com/" };
+  const gj = await (await fetch("https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=100", { headers: H })).json();
+  const G = Object.fromEntries((gj.groups || []).map(g => [g.name, g]));
+  const codes = base.industries.flatMap(i => i.leaders).map(l => l.code);
+  const Q = {};
+  for (let i = 0; i < codes.length; i += 80) {
+    const r = await fetch("https://polling.finance.naver.com/api/realtime/domestic/stock/" + codes.slice(i, i + 80).join(","), { headers: H });
+    const j = await r.json();
+    for (const d of (j.datas || [])) Q[d.itemCode] = d;
+  }
+  let ymd = null, n = 0;
+  for (const ind of base.industries) {
+    const oldSum = ind.leaders.reduce((a, l) => a + (l.mcap || 0), 0);
+    for (const l of ind.leaders) {
+      const d = Q[l.code]; if (!d) continue;
+      const price = N(d.closePriceRaw ?? d.closePrice); if (!price) continue;
+      const neg = d.compareToPreviousPrice && ["4", "5"].includes(String(d.compareToPreviousPrice.code));
+      const cr = N(d.fluctuationsRatioRaw ?? d.fluctuationsRatio);
+      l.price = price; l.chg = cr == null ? null : (neg ? -Math.abs(cr) : Math.abs(cr));
+      const mv = N(d.marketValueFullRaw); if (mv) l.mcap = mv;
+      if (l.eps > 0) l.per = Math.round(price / l.eps * 100) / 100;
+      if (l.feps > 0) l.fper = Math.round(price / l.feps * 100) / 100;
+      if (l.bps > 0) l.pbr = Math.round(price / l.bps * 100) / 100;
+      if (l.dps > 0) l.dy = Math.round(l.dps / price * 10000) / 100;
+      if (l.hi52 != null && price > l.hi52) l.hi52 = price;
+      if (l.lo52 != null && price < l.lo52) l.lo52 = price;
+      const t = String(d.localTradedAt || "").slice(0, 10).replace(/-/g, "");
+      if (/^\d{8}$/.test(t) && (!ymd || t > ymd)) ymd = t;
+      n++;
+    }
+    const g = G[ind.name];
+    const newSum = ind.leaders.reduce((a, l) => a + (l.mcap || 0), 0);
+    if (g) {
+      const cr = N(g.changeRate) || 0;
+      const others = Math.max(0, (ind.mcap_total || 0) - oldSum);
+      ind.mcap_total = newSum + others * (1 + cr / 100);
+      ind.count = g.totalCount || ind.count;
+      ind._today = [cr, g.totalCount ? Math.round(g.riseCount / g.totalCount * 1000) / 1000 : null];
+    }
+    for (const l of ind.leaders) l.share = ind.mcap_total ? Math.round(l.mcap / ind.mcap_total * 1000) / 10 : l.share;
+  }
+  if (!n) throw new Error("시세 수신 0건");
+  // 휴장일·주말: 시세 날짜가 이미 기록된 마지막 날과 같으면 덮어쓰기(중복 추가 없음)
+  for (const ind of base.industries) {
+    const t = ind._today; delete ind._today;
+    if (!t || !ymd) continue;
+    const h = ind.h || (ind.h = []);
+    const row = [ymd, t[0], t[1]];
+    if (h.length && h[h.length - 1][0] === ymd) h[h.length - 1] = row;
+    else if (!h.length || h[h.length - 1][0] < ymd) h.push(row);
+    if (h.length > 130) h.splice(0, h.length - 130);
+  }
+  const kst = new Date(Date.now() + 9 * 3600e3).toISOString();
+  base.price_updated = kst.slice(0, 10) + " " + kst.slice(11, 16);
+  base.price_date = ymd;
+  const text = JSON.stringify(base);
+  const buf = new TextEncoder().encode(text);
+  const cur = await env.GAUGE_KV.get("board:" + LD_NAME);
+  if (cur != null) await env.GAUGE_KV.put("board:" + LD_NAME + ":prev", cur);
+  const m = { name: LD_NAME, bytes: buf.byteLength, sha: await boardShaBuf(buf), updated_at: new Date().toISOString(),
+    source: "ldDaily", static_sha: staticSha };
+  await env.GAUGE_KV.put("board:" + LD_NAME, text);
+  await env.GAUGE_KV.put("boardmeta:" + LD_NAME, JSON.stringify(m));
+  await boardLog(env, LD_NAME, "push", m);
+  return { ok: true, quotes: n, trade_date: ymd, updated: base.price_updated, bytes: buf.byteLength };
 }
 
 // ════════════════════════════════════════════════════════════════════

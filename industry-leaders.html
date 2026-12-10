@@ -83,6 +83,12 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--chip)}
 .x{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
 .basket{padding:14px 16px}
 .howto{font-size:13px}.howto li{margin:3px 0}
+.lead-strip{margin-top:12px;padding:10px 14px}.lead-strip .ttl{font-weight:800;color:var(--red);margin-right:6px}
+.lc{display:inline-flex;gap:5px;align-items:baseline;border:1px solid var(--red);color:var(--red);background:var(--card);border-radius:16px;padding:3px 10px;margin:3px 4px 3px 0;cursor:pointer;font-size:12.5px;font-weight:700}
+.lc.rise{border-style:dashed}.lc small{font-weight:600;color:var(--mut)}
+.ind.lead{border:2px solid var(--red);box-shadow:0 0 0 3px rgba(178,47,47,.08)}.ind.rise{border:2px dashed var(--red)}
+.ind .hd b.lead,.ind .hd b.rise{color:var(--red)}.mom{font-size:11.5px;color:var(--mut);margin:-2px 0 4px}
+.redstar{color:var(--red);font-weight:800}
 .kid{background:var(--good);border:1px solid var(--goodb);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:12px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}.bars{grid-template-columns:1fr}.sbreak{grid-template-columns:repeat(3,1fr)}h1{font-size:20px}}
 </style></head>
@@ -94,6 +100,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--chip)}
 <div class="note"><b>먼저 읽을 리스크</b> — ① 여기서 '1·2등'은 <b>업종 내 시가총액 순위</b>입니다. 매출·점유율 1등과 다를 수 있습니다(예: 삼성전자 vs SK하이닉스의 HBM 점유율). ② 업종은 네이버 증권(WICS 기반) 분류라 <b>지주사·복합기업이 사업회사 자리를 차지</b>하는 경우가 있습니다(SK→석유와가스, 한진칼→항공사, 메리츠금융지주→증권). ③ 소형 업종(시총 1조 미만)은 '대표주'라도 유동성·지배력이 약합니다. ④ 1등 기업도 업황 사이클 고점에서 사면 수년간 물립니다 — 그래서 <b>'좋은 회사'와 '좋은 가격'을 따로 채점</b>했습니다. ⑤ 추정 PER·목표가는 증권사 컨센서스로, 사이클 업종에서 가장 크게 틀립니다.</div>
 
 <div class="kpis" id="kpis"></div>
+<div id="leadbox"></div>
 
 <div class="ctl">
   <div class="row">
@@ -101,6 +108,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--chip)}
     <input type="search" id="q" placeholder="업종·종목 검색 (예: 식품, 반도체, 현대차)">
     <select id="sort">
       <option value="sector">정렬: 대분류 순</option>
+      <option value="lead">★ 주도 업종 순(업종 강도)</option>
       <option value="score">장기 매집 점수 높은 순</option>
       <option value="mcap">시가총액 큰 순</option>
       <option value="fper">추정 PER 낮은 순</option>
@@ -113,6 +121,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--chip)}
   </div>
   <div class="chips" id="secs"></div>
   <div class="chips" id="flt">
+    <button class="tg" data-f="lead" style="color:var(--red);border-color:var(--red);font-weight:700">★ 주도 업종</button>
     <button class="tg" data-f="r1">1등만</button>
     <button class="tg" data-f="profit">흑자만</button>
     <button class="tg" data-f="div">배당 3%↑</button>
@@ -132,6 +141,8 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--chip)}
 <li><b>사이클 고점 보정</b>: 올해 컨센서스 영업이익이 직전 연도의 2배 이상이면 '이익 급증 — 사이클 고점 주의' 플래그를 달고 밸류 점수에서 6점을 뺍니다. 이익이 정점일 때 PER은 가장 싸 보입니다(밸류 트랩).</li>
 <li><b>체력</b>: ROE·영업이익률·부채비율(금융업은 부채비율 중립 처리). <b>성장</b>: 2년 전 대비 영업이익, 최근 매출 증감, 올해 컨센서스 영업이익 증감.</li>
 <li><b>가격위치</b>: 52주 저가~고가 범위에서 현재가 위치. 하단일수록 점수 ↑. <b>분할매수 관심가</b> = 52주 저가 + 범위×30%.</li>
+<li><b class="redstar">★ 주도 업종</b>: 업종 시총가중 등락률로 20일·60일 수익률 순위를 매겨 강도 = 20일 순위×0.6 + 60일 순위×0.4. 강도 상위 15%이면서 20일 수익률이 플러스이고 시장(업종 중앙값)보다 높으며, 최근 5일 평균 상승종목 비율이 50% 이상이면 ★. <b class="redstar">☆ 주도 진입 중</b>: 20일 순위 상위 20%인데 60일 순위보다 25%p 이상 뛰어오른 업종(새로 힘이 붙는 곳). 구성 5종목 미만·업종시총 1조 미만은 판정 제외. <b>주의</b>: 주도 업종은 이미 오른 곳이라 '저가 매집'과는 방향이 반대입니다 — ★ 업종의 1·2등이 52주 고점권이면 관심가까지 기다리는 쪽이 원칙에 맞습니다.</li>
+<li><b>갱신 주기</b>: 현재가·등락률·시가총액·업종 강도는 매 거래일 장 마감 후, 재무(매출·이익·EPS·컨센서스)와 1·2등 재선정은 분기 1회(4·5·8·11월 20일).</li>
 <li><b>시총점유</b>: 업종 전체 시가총액 중 해당 종목 비중 — 높을수록 업종 지배력이 큽니다.</li>
 <li>실적은 억원·연간 기준(연결), 'E'는 컨센서스 추정치. 금융업은 매출·영업이익률 정의가 달라 비어 있을 수 있습니다.</li>
 <li>⭐ 버튼으로 종목을 <b>내 바구니</b>에 담으면 바구니 평균 PER·배당률·업종 분산을 계산합니다(이 브라우저에만 저장).</li>
@@ -170,7 +181,7 @@ function derive(l,ind){
   l.op2y=(l.op!=null&&o2&&o2.v>0)?(l.op/o2.v-1)*100:null;
   l.revYoY=(l.rev!=null&&r1&&r1.v>0)?(l.rev/r1.v-1)*100:null;
   l.fopG=(l.fop!=null&&l.op>0)?(l.fop/l.op-1)*100:null;
-  l.ind=ind.name;l.sector=ind.sector;l.fin_=FINSEC.has(ind.name);
+  l.ind=ind.name;l.sector=ind.sector;l.I=ind;l.fin_=FINSEC.has(ind.name);
   recalc(l);
 }
 function recalc(l){
@@ -210,7 +221,8 @@ function flags(l){
 function scls(s){return s>=70?'s4':s>=55?'s3':s>=40?'s2':'s1'}
 
 fetch('data/industry-leaders.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
-  D=d;$('#upd').textContent='기준 '+d.updated;
+  D=d;$('#upd').textContent='재무 '+d.updated+' · 시세 '+(d.price_updated||d.updated);
+  leadCalc(d.industries);
   d.industries.forEach(ind=>ind.leaders.forEach(l=>{derive(l,ind);ALL.push(l)}));
   $('#secs').innerHTML=['전체',...d.sectors].map(s=>`<button class="${s==='전체'?'on':''}" data-s="${s}">${s}</button>`).join('');
   saveB();render();liveRefresh(true);
@@ -220,6 +232,7 @@ function pass(l){
   const q=$('#q').value.trim();
   if(q&&!(l.name.includes(q)||l.ind.includes(q)||l.sector.includes(q)||l.code===q))return false;
   if(SEC!=='전체'&&l.sector!==SEC)return false;
+  if(FL.has('lead')&&!l.I.lead)return false;
   if(FL.has('r1')&&l.rank!==1)return false;
   if(FL.has('profit')&&!(l.ni>0&&l.op>0||(l.fin_&&l.ni>0)))return false;
   if(FL.has('div')&&!(l.dy>=3))return false;
@@ -229,8 +242,24 @@ function pass(l){
   if(FL.has('clean')&&!(l.flags.length<=1))return false;
   return true;
 }
-const SK={score:l=>-l.score,mcap:l=>-l.mcap,fper:l=>{const p=l.fper>0?l.fper:l.per>0?l.per:1e9;return p},pbr:l=>l.pbr??1e9,dy:l=>-(l.dy||0),pos:l=>l.pos??9,upside:l=>-(l.upside??-1e9)};
+const SK={lead:l=>-(l.I.comp??-1)-(l.I.lead==='lead'?2:l.I.lead==='rise'?1:0),score:l=>-l.score,mcap:l=>-l.mcap,fper:l=>{const p=l.fper>0?l.fper:l.per>0?l.per:1e9;return p},pbr:l=>l.pbr??1e9,dy:l=>-(l.dy||0),pos:l=>l.pos??9,upside:l=>-(l.upside??-1e9)};
 
+function leadStrip(){
+  const L=D.industries.filter(i=>i.lead==='lead').sort((a,b)=>b.comp-a.comp),R=D.industries.filter(i=>i.lead==='rise').sort((a,b)=>b.comp-a.comp);
+  const chip=(i,c)=>`<span class="lc ${c}" data-ind="${i.name}">${c==='rise'?'☆':'★'} ${i.name} <small>20일 ${sg(i.r20)}%</small></span>`;
+  return `<div class="card lead-strip"><span class="ttl">★ 주도 업종</span>${L.map(i=>chip(i,'')).join('')||'<span class="mut">조건 충족 업종 없음</span>'}<br><span class="ttl">☆ 주도 진입 중</span>${R.map(i=>chip(i,'rise')).join('')||'<span class="mut">없음</span>'}<div class="sub" style="margin-top:4px">업종 시총가중 등락률 기준 · 시장(업종 중앙값) 20일 ${sg(D._mkt20)}% · 매 거래일 갱신</div></div>`;
+}
+const sg=n=>n==null?'—':(n>0?'+':'')+(+n).toFixed(1);
+function leadCalc(inds){
+  const cp=(h,k)=>{const a=h.slice(-k);return a.length?(a.reduce((p,x)=>p*(1+x[1]/100),1)-1)*100:null};
+  inds.forEach(i=>{const h=i.h||[];i.r5=cp(h,5);i.r20=cp(h,20);i.r60=cp(h,60);const b=h.slice(-5).filter(x=>x[2]!=null);i.br5=b.length?b.reduce((s,x)=>s+x[2],0)/b.length:null;i.lead=null;i.comp=null});
+  const E=inds.filter(i=>(i.count||0)>=5&&i.mcap_total>=1e12&&(i.h||[]).length>=60&&i.r20!=null);
+  const pr=(k)=>{const v=E.map(i=>i[k]).sort((a,b)=>a-b);E.forEach(i=>i['p'+k]=v.filter(x=>x<i[k]).length/Math.max(1,v.length-1))};pr('r20');pr('r60');
+  const r20s=E.map(i=>i.r20).sort((a,b)=>a-b);const mkt=r20s.length?r20s[Math.floor(r20s.length/2)]:0;D._mkt20=mkt;
+  E.forEach(i=>{i.comp=.6*i.pr20+.4*i.pr60;
+    if(i.comp>=.85&&i.r20>0&&i.r20>mkt&&i.br5>=.5)i.lead='lead';
+    else if(i.pr20>=.8&&i.pr20-i.pr60>=.25&&i.r20>0&&i.br5>=.5)i.lead='rise';});
+}
 function kpis(list){
   const n=list.length,avg=a=>{a=a.filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
   const med=a=>{a=a.filter(x=>x!=null&&x>0).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
@@ -241,13 +270,14 @@ function kpis(list){
     ['평균 배당률',f2(avg(list.map(l=>l.dy||0)))+'%'],
     ['매집 70점↑',list.filter(l=>l.score>=70).length+'개']
   ].map(([k,v])=>`<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  $('#leadbox').innerHTML=leadStrip();
 }
 
 function ldHTML(l){
   const ch=l.chg==null?'':`<small class="${l.chg>0?'up':l.chg<0?'dn':'mut'}">${l.chg>0?'+':''}${f2(l.chg)}%</small>`;
   return `<div class="ld" data-c="${l.code}">
    <div class="rk ${l.rank===2?'r2':''}">${l.rank}</div>
-   <div><div class="nm">${l.name}<small>${l.market} · 점유 ${f1(l.share)}%</small></div>
+   <div><div class="nm">${l.I.lead?`<span class="redstar">${l.I.lead==='lead'?'★':'☆'}</span> `:''}${l.name}<small>${l.market} · 점유 ${f1(l.share)}%</small></div>
     <div class="mini"><span>시총 <b>${won(l.mcap)}</b></span><span>PER <b>${fpe(l.per)}</b>/<b>${fpe(l.fper)}E</b></span><span>PBR <b>${f2(l.pbr)}</b></span><span>배당 <b>${l.dy?f2(l.dy)+'%':'—'}</b></span>
     <span>매출 <b>${eok(l.rev)}</b></span><span>영익 <b>${eok(l.op)}</b></span><span>OPM <b>${f1(l.opm)}%</b></span><span>순익 <b>${eok(l.ni)}</b></span></div>
     <div class="flags">${l.flags.map(x=>`<span class="fl">${x}</span>`).join('')}</div></div>
@@ -255,6 +285,11 @@ function ldHTML(l){
     <button class="pick ${BASKET.has(l.code)?'on':''}" data-p="${l.code}">⭐ 담기</button></div></div>`;
 }
 
+function indHTML(ind,ls){
+  const st=ind.lead==='lead'?'★ ':ind.lead==='rise'?'☆ ':'';
+  return `<div class="card ind ${ind.lead||''}"><div class="hd"><b class="${ind.lead||''}">${st}${ind.name}${ind.lead==='rise'?' <small style="font-size:11px">주도 진입 중</small>':ind.lead==='lead'?' <small style="font-size:11px">주도 업종</small>':''}</b><span>${ind.count}종목 · 업종시총 ${won(ind.mcap_total)}</span></div>
+  <div class="mom">업종 5일 <b class="${ind.r5>0?'up':ind.r5<0?'dn':''}">${sg(ind.r5)}%</b> · 20일 <b class="${ind.r20>0?'up':ind.r20<0?'dn':''}">${sg(ind.r20)}%</b> · 60일 <b class="${ind.r60>0?'up':ind.r60<0?'dn':''}">${sg(ind.r60)}%</b> · 상승종목 ${ind.br5==null?'—':Math.round(ind.br5*100)+'%'}</div>${ls.map(ldHTML).join('')}</div>`;
+}
 function render(){
   const list=ALL.filter(pass);kpis(list);
   if(VIEW==='card')renderCards(list);else if(VIEW==='table')renderTable(list);else renderBasket();
@@ -263,13 +298,13 @@ function renderCards(list){
   const s=$('#sort').value;
   if(s!=='sector'){
     const L=[...list].sort((a,b)=>SK[s](a)-SK[s](b));
-    $('#out').innerHTML=`<div class="sec"><h2>정렬 결과 <span class="cnt">${L.length}종목</span></h2><div class="grid">${L.map(l=>`<div class="card ind"><div class="hd"><b>${l.ind}</b><span>${l.sector}</span></div>${ldHTML(l)}</div>`).join('')}</div></div>`;return;
+    $('#out').innerHTML=`<div class="sec"><h2>정렬 결과 <span class="cnt">${L.length}종목</span></h2><div class="grid">${L.map(l=>indHTML(l.I,[l])).join('')}</div></div>`;return;
   }
-  const by={};D.industries.forEach(ind=>{const ls=ind.leaders.filter(l=>list.includes(l));if(ls.length)(by[ind.sector]=by[ind.sector]||[]).push([ind,ls])});
+  const by={};[...D.industries].sort((a,b)=>(b.lead?1:0)-(a.lead?1:0)).forEach(ind=>{const ls=ind.leaders.filter(l=>list.includes(l));if(ls.length)(by[ind.sector]=by[ind.sector]||[]).push([ind,ls])});
   $('#out').innerHTML=D.sectors.filter(s=>by[s]).map(s=>`<div class="sec"><h2>${s} <span class="cnt">${by[s].length}개 업종</span></h2><div class="grid">${
-    by[s].map(([ind,ls])=>`<div class="card ind"><div class="hd"><b>${ind.name}</b><span>${ind.count}종목 · 업종시총 ${won(ind.mcap_total)}</span></div>${ls.map(ldHTML).join('')}</div>`).join('')}</div></div>`).join('')||'<div class="note">조건에 맞는 종목이 없습니다.</div>';
+    by[s].map(([ind,ls])=>indHTML(ind,ls)).join('')}</div></div>`).join('')||'<div class="note">조건에 맞는 종목이 없습니다.</div>';
 }
-const COLS=[['sector','대분류','l',l=>l.sector],['ind','업종','l',l=>l.ind],['rank','순위','',l=>l.rank],['name','종목','l',l=>l.name],
+const COLS=[['sector','대분류','l',l=>l.sector],['lead','주도','',l=>l.I.lead==='lead'?2:l.I.lead==='rise'?1:0,null],['ind','업종','l',l=>l.ind],['r20','업종20일%','',l=>l.I.r20,f1],['rank','순위','',l=>l.rank],['name','종목','l',l=>l.name],
  ['price','현재가','',l=>l.price,f0],['chg','등락%','',l=>l.chg,f2],['mcap','시총','',l=>l.mcap,won],['share','점유%','',l=>l.share,f1],
  ['per','PER','',l=>l.per,fpe],['fper','추정PER','',l=>l.fper,fpe],['pbr','PBR','',l=>l.pbr,f2],['roe','ROE%','',l=>l.roe,f1],
  ['rev','매출','',l=>l.rev,eok],['op','영업이익','',l=>l.op,eok],['opm','OPM%','',l=>l.opm,f1],['ni','순이익','',l=>l.ni,eok],
@@ -284,8 +319,10 @@ function renderTable(list){
     if(c[0]==='pos')return `<td>${l.pos==null?'—':`<span class="pos"><i style="left:calc(${(l.pos*100).toFixed(0)}% - 2px)"></i></span> ${f0(l.pos*100)}%`}</td>`;
     if(c[0]==='score')return `<td><span class="sc ${scls(l.score)}">${l.score}</span></td>`;
     if(c[0]==='flags')return `<td class="l">${l.flags.map(x=>`<span class="fl">${x}</span>`).join(' ')}</td>`;
-    if(c[0]==='chg'||c[0]==='fopG'||c[0]==='upside')return `<td class="${v>0?'up':v<0?'dn':''}">${c[4](v)}</td>`;
-    if(c[0]==='name')return `<td class="l"><b>${v}</b></td>`;
+    if(c[0]==='chg'||c[0]==='fopG'||c[0]==='upside'||c[0]==='r20')return `<td class="${v>0?'up':v<0?'dn':''}">${c[4](v)}</td>`;
+    if(c[0]==='name')return `<td class="l"><b class="${l.I.lead?'redstar':''}">${v}</b></td>`;
+    if(c[0]==='lead')return `<td class="redstar">${v===2?'★':v===1?'☆':''}</td>`;
+    if(c[0]==='ind')return `<td class="l ${l.I.lead?'redstar':''}">${v}</td>`;
     return `<td class="${c[2]}">${c[4]?c[4](v):v}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function renderBasket(){
@@ -327,6 +364,7 @@ function openM(code){
    <div class="sub">${l.sector} › ${l.ind} · 업종 ${l.rank}등 · ${l.market} ${l.code}</div>
    <h3>${l.name} <span class="sc ${scls(l.score)}">${l.score}</span></h3>
    <div style="font-size:20px;font-weight:800;margin-top:4px">${f0(l.price)}원 <small class="${l.chg>0?'up':l.chg<0?'dn':'mut'}" style="font-size:13px">${l.chg>0?'+':''}${f2(l.chg)}%</small></div>
+   <div class="mom" style="margin-top:6px">${l.I.lead?`<span class="redstar">${l.I.lead==='lead'?'★ 주도 업종':'☆ 주도 진입 중'}</span> · `:''}업종 5일 ${sg(l.I.r5)}% · 20일 ${sg(l.I.r20)}% · 60일 ${sg(l.I.r60)}% · 최근 5일 상승종목 ${l.I.br5==null?'—':Math.round(l.I.br5*100)+'%'}</div>
    <div class="rb"><b>⚠ 불리한 점 먼저</b>${l.flags.length?`<ul>${l.flags.map(x=>`<li>${x}</li>`).join('')}</ul>`:' — 자동 점검 플래그 없음. 그래도 업황 사이클·지배구조·환율 노출은 별도 확인 필요.'}</div>
    <div class="mg">
     <div><div class="k">시가총액</div><div class="v">${won(l.mcap)}</div></div><div><div class="k">업종 시총 점유</div><div class="v">${f1(l.share)}%</div></div>
@@ -354,6 +392,7 @@ document.addEventListener('click',e=>{
   const o=e.target.closest('[data-o]');if(o){e.preventDefault();openM(o.dataset.o);return}
   if(e.target.id==='mx'||e.target.id==='modal'){$('#modal').classList.remove('on');return}
   const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;if(SORTK===k)SORTASC=!SORTASC;else{SORTK=k;SORTASC=false}render();return}
+  const li=e.target.closest('[data-ind]');if(li){$('#q').value=li.dataset.ind;render();window.scrollTo({top:$('.ctl').offsetTop,behavior:'smooth'});return}
   const r=e.target.closest('[data-c]');if(r){openM(r.dataset.c);return}
   const v=e.target.closest('#view button');if(v){VIEW=v.dataset.v;document.querySelectorAll('#view button').forEach(b=>b.classList.toggle('on',b===v));render();return}
   const s=e.target.closest('#secs button');if(s){SEC=s.dataset.s;document.querySelectorAll('#secs button').forEach(b=>b.classList.toggle('on',b===s));render();return}
