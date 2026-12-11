@@ -2,10 +2,10 @@
  "updated": "2026-12-11 21:15",
  "run_date": "2026-12-11",
  "total": {
-  "ok": 30,
-  "partial": 9,
-  "skip": 7,
-  "fail": 14
+  "ok": 19,
+  "partial": 3,
+  "skip": 3,
+  "fail": 13
  },
  "parts": {
   "1": {
