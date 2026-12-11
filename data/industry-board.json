@@ -1,5 +1,689 @@
 [
  {
+  "date": "2026-12-11",
+  "macro": {
+   "score": 59,
+   "phase": "중립",
+   "improving": 8,
+   "worsening": 0,
+   "comment": "12월 초순 수출은 반도체(+243.8%)·SSD·선박·승용차가 끌어 역대 최대였지만 낸드 현물 -20%로 가격 선행지표가 먼저 꺾였다. 유가 하락은 항공·식품에 순풍, 정유 재고손실엔 역풍. 내수·소재·운송은 12월 신규 지표 미발표로 판정 보류(중립) — 수출 물량 강세 속 가격 균열이 보이는 중립 국면."
+  },
+  "industries": [
+   {
+    "id": "semiconductor",
+    "summary": "12월 1~10일 반도체 수출 181.2억$ +243.8%(역대 최대)이나 낸드 웨이퍼 현물 -20.46%(12/9) 급락 — 수출(후행) 강세 vs 가격(선행) 균열",
+    "indicators": [
+     {
+      "name": "반도체 수출액",
+      "value": "12/1~10 181.2억$ (YoY +243.8%, 비중 48.1%)",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "관세청 12/11 잠정치, 동기간 역대 최대"
+     },
+     {
+      "name": "반도체 일평균 수출",
+      "value": "12월 초순 18.1억$/일 (11월 21억$/일)",
+      "dir": "↓",
+      "verdict": "중립",
+      "basis": "월초 계절성 가능 — 12/21 중순 데이터로 재확인"
+     },
+     {
+      "name": "낸드 현물가격",
+      "value": "512Gb TLC 웨이퍼 현물 -20.46% (12/9 주간)",
+      "dir": "↓",
+      "verdict": "N",
+      "basis": "트렌드포스 — 재고 투매성 하락"
+     },
+     {
+      "name": "D램 고정거래가격",
+      "value": "12월분 미발표 — 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "월말 발표 예정"
+     }
+    ],
+    "picks": [
+     {
+      "name": "SK하이닉스",
+      "code": "000660",
+      "reason": "반도체 수출 급증의 이익 레버리지 최대(HBM·D램 비중) — 단 낸드 현물 급락·AI 수익성 우려로 가격 선행지표 확인 전까지 관찰"
+     }
+    ],
+    "comment": "수출은 사상 최대, 가격 선행지표는 낸드부터 꺾임 — 중립",
+    "name": "반도체",
+    "weight": 18,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "auto",
+    "summary": "12월 초순 승용차 수출 +19.6%·부품 +4.6% 반등, 원/달러 1,325원 보합",
+    "indicators": [
+     {
+      "name": "승용차 수출",
+      "value": "12/1~10 YoY +19.6%",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "관세청 12/11 잠정치"
+     },
+     {
+      "name": "자동차부품 수출",
+      "value": "12/1~10 YoY +4.6%",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "관세청 12/11 잠정치"
+     },
+     {
+      "name": "원/달러 환율",
+      "value": "1,324.8원 (12/11 기준, 1부 거시점검)",
+      "dir": "→",
+      "verdict": "중립",
+      "basis": "12/4 1,323원 대비 보합"
+     }
+    ],
+    "picks": [
+     {
+      "name": "현대차",
+      "code": "005380",
+      "reason": "승용차 수출 +19.6% 반등의 직접 수혜 — 초순 10일치라 월간 확정 전 변동 가능"
+     }
+    ],
+    "comment": "초순 반등 — 월간 확인 필요",
+    "name": "자동차",
+    "weight": 10,
+    "score": 83,
+    "verdict": "P"
+   },
+   {
+    "id": "refchem",
+    "summary": "석유제품 수출 +30.4%이나 WTI 78달러대(20일 -12%) 하락은 재고손실 부담",
+    "indicators": [
+     {
+      "name": "석유제품 수출",
+      "value": "12/1~10 YoY +30.4%",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "관세청 12/11 잠정치"
+     },
+     {
+      "name": "국제유가(WTI)",
+      "value": "$78.1 (12/10, 20일 -12%)",
+      "dir": "↓",
+      "verdict": "N",
+      "basis": "1부 거시점검 — 정유 재고평가손실 요인"
+     },
+     {
+      "name": "석유화학 수출",
+      "value": "12월 초순 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "품목 미공개"
+     },
+     {
+      "name": "싱가포르 정제마진",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "최신치 확인 못함"
+     }
+    ],
+    "picks": [],
+    "comment": "물량 P vs 유가 N — 중립",
+    "name": "정유·화학",
+    "weight": 8,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "finance",
+    "summary": "기준금리 3.25%(11/26 인상)로 NIM 우호, 코스피 거래대금 12/9 올해 최저 12.07조 — 증권은 역풍",
+    "indicators": [
+     {
+      "name": "기준금리 방향",
+      "value": "3.25% (11/26 +25bp, 인상 기조)",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "은행 NIM 개선"
+     },
+     {
+      "name": "증시 거래대금(증권)",
+      "value": "코스피 12/9 12조680억원 (올해 최저)",
+      "dir": "↓",
+      "verdict": "N",
+      "basis": "머니투데이 12/9 — 브로커리지 수익 감소"
+     },
+     {
+      "name": "차주 건전성(CCSI)",
+      "value": "12월분 미발표 — 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "12월 하순 발표"
+     }
+    ],
+    "picks": [
+     {
+      "name": "KB금융",
+      "code": "105560",
+      "reason": "금리 인상기 NIM 확대의 직접 수혜 — 급락장 대손 부담은 점검 필요"
+     }
+    ],
+    "comment": "은행 P / 증권 N — 중립",
+    "name": "금융",
+    "weight": 7,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "machinery",
+    "summary": "12월 초순 선박 수출 +32.2% — 인도 물량 지속",
+    "indicators": [
+     {
+      "name": "선박 수출",
+      "value": "12/1~10 YoY +32.2%",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "관세청 12/11 잠정치"
+     },
+     {
+      "name": "일반기계 수출",
+      "value": "12월 초순 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "품목 미공개"
+     }
+    ],
+    "picks": [
+     {
+      "name": "HD현대중공업",
+      "code": "329180",
+      "reason": "선박 수출 +32.2% — 고선가 수주분 인도가 매출·이익으로 직결"
+     }
+    ],
+    "comment": "조선 인도 사이클 유지",
+    "name": "기계·조선·방산",
+    "weight": 5,
+    "score": 75,
+    "verdict": "P"
+   },
+   {
+    "id": "steel",
+    "summary": "12월 초순 철강제품 수출 +18.8%",
+    "indicators": [
+     {
+      "name": "철강제품 수출",
+      "value": "12/1~10 YoY +18.8%",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "관세청 12/11 잠정치"
+     },
+     {
+      "name": "원료 운송비(BDI)",
+      "value": "최신치 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "12월 주간 시황 확인 못함"
+     },
+     {
+      "name": "중국 열연가격",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "최신치 확인 못함"
+     }
+    ],
+    "picks": [
+     {
+      "name": "POSCO홀딩스",
+      "code": "005490",
+      "reason": "철강 수출 물량 증가 — 판가 지표 미확인이라 비중 판단은 보류"
+     }
+    ],
+    "comment": "물량만 확인 — 판가 확인 필요",
+    "name": "철강",
+    "weight": 5,
+    "score": 67,
+    "verdict": "P"
+   },
+   {
+    "id": "construction",
+    "summary": "11월 주택통계 미발표 — 이번 회차 신규 지표 없음(판정 보류)",
+    "indicators": [
+     {
+      "name": "미분양 주택",
+      "value": "11월분 미발표 — 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "국토부 월말 발표"
+     },
+     {
+      "name": "주택 인허가·착공",
+      "value": "11월분 미발표 — 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "국토부 월말 발표"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음 — 중립(직전 회차 N은 10월 통계 기준)",
+    "name": "건설",
+    "weight": 5,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "it",
+    "summary": "컴퓨터 주변기기(SSD) 수출 +251.7%·무선 +3.4% vs 가전 -8.1%",
+    "indicators": [
+     {
+      "name": "컴퓨터 주변기기 수출",
+      "value": "12/1~10 YoY +251.7%",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "관세청 12/11 잠정치"
+     },
+     {
+      "name": "무선통신기기 수출",
+      "value": "12/1~10 YoY +3.4%",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "관세청 12/11 잠정치"
+     },
+     {
+      "name": "가전제품 수출",
+      "value": "12/1~10 YoY -8.1%",
+      "dir": "↓",
+      "verdict": "N",
+      "basis": "관세청 12/11 잠정치 — 메모리 고가로 세트 원가 부담"
+     }
+    ],
+    "picks": [
+     {
+      "name": "삼성전자",
+      "code": "005930",
+      "reason": "SSD 중심 컴퓨터 주변기기 수출 +251.7%의 최대 공급자"
+     }
+    ],
+    "comment": "데이터센터 스토리지 P, 세트 N",
+    "name": "정보기술",
+    "weight": 4,
+    "score": 67,
+    "verdict": "P"
+   },
+   {
+    "id": "energy",
+    "summary": "미국 BAAJA 통과(12/3) 정책 순풍 유지, 12월 전기기기 수출 미확인",
+    "indicators": [
+     {
+      "name": "미국 전력 인프라 투자",
+      "value": "BAAJA 통과(12/3)",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "전력기기 수요 정책 확정"
+     },
+     {
+      "name": "전기기기 수출",
+      "value": "12월 초순 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "품목 미공개"
+     }
+    ],
+    "picks": [
+     {
+      "name": "HD현대일렉트릭",
+      "code": "267260",
+      "reason": "미국 송배전 투자 확대 정책의 변압기 직접 수혜"
+     },
+     {
+      "name": "LS ELECTRIC",
+      "code": "010120",
+      "reason": "미국 데이터센터·전력망 배전기기 수요 증가"
+     }
+    ],
+    "comment": "정책 P 유지",
+    "name": "에너지",
+    "weight": 4,
+    "score": 75,
+    "verdict": "P"
+   },
+   {
+    "id": "retail",
+    "summary": "12월 소비심리 미발표 — 신규 지표 없음",
+    "indicators": [
+     {
+      "name": "소비자심리지수(CCSI)",
+      "value": "12월분 미발표 — 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "한은 12월 하순 발표"
+     },
+     {
+      "name": "유통업체 매출",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "최신치 확인 못함"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음 — 증시 급락의 역자산효과는 잠재 N",
+    "name": "유통",
+    "weight": 4,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "cosmetics",
+    "summary": "12월 초순 화장품 수출 미확인 — 판정 보류",
+    "indicators": [
+     {
+      "name": "화장품 수출",
+      "value": "12월 초순 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "품목 미공개"
+     }
+    ],
+    "picks": [],
+    "comment": "11월 역대 최대 이후 신규 지표 없음",
+    "name": "화장품",
+    "weight": 4,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "food",
+    "summary": "WTI 하락(20일 -12%)으로 에너지 원가 완화, 환율 보합",
+    "indicators": [
+     {
+      "name": "에너지 원가(WTI)",
+      "value": "$78.1 (12/10, 20일 -12%)",
+      "dir": "↓",
+      "verdict": "P",
+      "basis": "원가 부담 완화"
+     },
+     {
+      "name": "원/달러 환율",
+      "value": "1,324.8원 (12/11)",
+      "dir": "→",
+      "verdict": "중립",
+      "basis": "보합"
+     },
+     {
+      "name": "농수산식품 수출",
+      "value": "12월 초순 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "품목 미공개"
+     }
+    ],
+    "picks": [
+     {
+      "name": "삼양식품",
+      "code": "003230",
+      "reason": "유가 하락에 따른 포장·물류 원가 완화 + 수출 비중 최상위"
+     }
+    ],
+    "comment": "원가 P",
+    "name": "식품",
+    "weight": 4,
+    "score": 67,
+    "verdict": "P"
+   },
+   {
+    "id": "materials",
+    "summary": "이차전지·리튬 최신치 미확인 — 판정 보류",
+    "indicators": [
+     {
+      "name": "이차전지 수출",
+      "value": "12월 초순 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "품목 미공개"
+     },
+     {
+      "name": "탄산리튬 가격",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "최신치 확인 못함"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음",
+    "name": "소재",
+    "weight": 3,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "transport",
+    "summary": "12월 SCFI·KCCI·BDI 최신치 확인 못함 — 판정 보류",
+    "indicators": [
+     {
+      "name": "SCFI",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "12월 발표치 확인 못함"
+     },
+     {
+      "name": "KCCI",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "12월 발표치 확인 못함"
+     },
+     {
+      "name": "BDI",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "12월 발표치 확인 못함"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음",
+    "name": "운송",
+    "weight": 3,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "telecom",
+    "summary": "신규 지표 확인 못함",
+    "indicators": [
+     {
+      "name": "통신 ARPU",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "-"
+     },
+     {
+      "name": "K콘텐츠 수출",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "-"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음",
+    "name": "통신·미디어",
+    "weight": 3,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "nonferrous",
+    "summary": "LME 구리 12월 최신치 확인 못함 — 판정 보류",
+    "indicators": [
+     {
+      "name": "LME 구리 3개월물",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "12월 시세 확인 못함"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음",
+    "name": "비철금속",
+    "weight": 3,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "airline",
+    "summary": "WTI 78달러대(20일 -12%) 하락, 12월 유류할증료 25단계로 인하 적용 중",
+    "indicators": [
+     {
+      "name": "국제유가",
+      "value": "$78.1 (12/10, 20일 -12%)",
+      "dir": "↓",
+      "verdict": "P",
+      "basis": "연료비 절감"
+     },
+     {
+      "name": "국제선 유류할증료",
+      "value": "12월 25단계(11월 27단계)",
+      "dir": "↓",
+      "verdict": "P",
+      "basis": "여객 수요 부담 완화"
+     },
+     {
+      "name": "원/달러 환율",
+      "value": "1,324.8원 (12/11)",
+      "dir": "→",
+      "verdict": "중립",
+      "basis": "보합"
+     }
+    ],
+    "picks": [
+     {
+      "name": "대한항공",
+      "code": "003490",
+      "reason": "유가 하락이 최대 비용 항목(연료비)을 직접 줄임"
+     },
+     {
+      "name": "진에어",
+      "code": "272450",
+      "reason": "LCC는 연료비 비중이 더 커 유가 레버리지 큼"
+     }
+    ],
+    "comment": "원가 순풍",
+    "name": "항공",
+    "weight": 2,
+    "score": 83,
+    "verdict": "P"
+   },
+   {
+    "id": "cement",
+    "summary": "11월 전방 통계 미발표 — 판정 보류",
+    "indicators": [
+     {
+      "name": "시멘트 출하·전방 착공",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "11월분 미발표"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음",
+    "name": "시멘트",
+    "weight": 2,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "paper",
+    "summary": "폐지가·원지 판가 최신치 확인 못함 — 판정 보류",
+    "indicators": [
+     {
+      "name": "폐지(OCC) 가격",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "-"
+     },
+     {
+      "name": "원지 판가",
+      "value": "미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "-"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음",
+    "name": "골판지",
+    "weight": 2,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "household",
+    "summary": "12월 초순 생활용품 수출 미확인 — 판정 보류",
+    "indicators": [
+     {
+      "name": "생활용품 수출",
+      "value": "12월 초순 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "품목 미공개"
+     },
+     {
+      "name": "소비자심리지수",
+      "value": "12월분 미발표",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "-"
+     }
+    ],
+    "picks": [],
+    "comment": "신규 지표 없음",
+    "name": "생활용품",
+    "weight": 2,
+    "score": 50,
+    "verdict": "M"
+   },
+   {
+    "id": "theme",
+    "summary": "이번 회차 테마: 정보보안 — 사이버보안 실태평가 대상 확대(정책) 유지",
+    "indicators": [
+     {
+      "name": "보안 규제 확대",
+      "value": "국정원 실태평가 26년 153개 → 27년 868개 기관",
+      "dir": "↑",
+      "verdict": "P",
+      "basis": "확정 정책 일정"
+     },
+     {
+      "name": "보안업체 수주 선행지표",
+      "value": "4Q 계약부채 미발표 — 미확인",
+      "dir": "-",
+      "verdict": "중립",
+      "basis": "-"
+     }
+    ],
+    "picks": [
+     {
+      "name": "안랩",
+      "code": "053800",
+      "reason": "공공 보안 실태평가 대상 확대 → 공공 수주 증가"
+     }
+    ],
+    "comment": "정책 테마 유지",
+    "name": "기타(테마)",
+    "weight": 2,
+    "score": 75,
+    "verdict": "P"
+   }
+  ]
+ },
+ {
   "date": "2026-12-04",
   "macro": {
    "score": 55,
