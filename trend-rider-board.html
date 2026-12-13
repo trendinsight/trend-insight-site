@@ -42,7 +42,7 @@
 <body>
 <header>
   <h1>🏇 추세 라이더</h1>
-  <div class="sub">코벨(추세가 이어지는 한 보유·출구가 전부) × 리버모어(10% 룰·강세에 매도) — 단계·강도·RS·트레일링 스탑 진단 보드</div>
+  <div class="sub">코벨(추세가 이어지는 한 보유·출구가 전부) × 리버모어(강세에 매도 — 10% 손절 룰은 미적용) — 단계·강도·RS·트레일링 스탑 진단 보드</div>
 </header>
 <div class="wrap">
   <div class="ctrl">
@@ -62,14 +62,14 @@
     <b>RS</b>: 지수 대비 3·6·12개월 초과수익 가중(40/30/30) 0~100점. 70↑ 주도주(LEADER), 45↓ 열위(LAGGARD).<br>
     <b>권장 스탑</b>: 샹들리에(고점−3×ATR, 천장권·과열 시 2.5×)와 20일(타이트닝 시 10일) 최저가 중 높은 쪽.
     스탑은 내리지 않고 올리기만 한다.<br>
-    <b>판정</b>: 보유 시 RIDE(유지)/TIGHTEN(경계)/PARTIAL_EXIT(부분익절)/EXIT(청산) ·
+    <b>판정</b>: 보유 시 RIDE(유지)/TIGHTEN(경계)/PARTIAL_EXIT(부분익절)/EXIT(이익 실현 청산 — 수익 구간만)/HOLD_LOSS(손실 구간 출구 신호 참고·손절 없음) ·
     신규 시 RIDEABLE(편승 가능)/WAIT(관망)/AVOID(회피). 매수/매도 지시가 아닌 규칙 기반 참고 정보.
   </div></details>
   <div class="doc">데이터: data/trend-rider-board.json · trend-rider 스킬이 자동 갱신 · Trend Insight</div>
 </div>
 <script>
 const VK={RIDE:["라이드","--ride"],TIGHTEN:["타이트닝","--tight"],PARTIAL_EXIT:["부분익절","--part"],
-  EXIT:["청산","--exit"],RIDEABLE:["편승 가능","--ride"],WAIT:["관망","--tight"],AVOID:["회피","--exit"]};
+  EXIT:["이익 실현 청산","--exit"],HOLD_LOSS:["보유(참고)","--tight"],RIDEABLE:["편승 가능","--ride"],WAIT:["관망","--tight"],AVOID:["회피","--exit"]};
 const SK={STAGE1:"1단계",STAGE2_EARLY:"2단계 초입",STAGE2:"2단계",STAGE3:"3단계",STAGE4:"4단계"};
 const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let DB=null;
