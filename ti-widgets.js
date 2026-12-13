@@ -111,7 +111,7 @@
         <div><span>PER (추정)</span>${fmt(v.per, 1)} (${fmt(v.cns_per, 1)})</div><div><span>PBR · 배당</span>${fmt(v.pbr, 2)} · ${v.div_yield != null ? fmt(v.div_yield, 2) + "%" : "—"}</div>
         <div><span>컨센서스 목표가</span>${fmt(c.target)} ${c.upside_pct != null ? "(" + sg(c.upside_pct) + ")" : ""}</div><div><span>시가총액 · 외인</span>${esc(v.mcap || "—")} · ${v.foreign_rate != null ? fmt(v.foreign_rate, 1) + "%" : "—"}</div>
       </div>
-      ${t ? `<div class="ti-help" style="margin-top:8px">📌 논거 보드 <b>${esc(t.status)}</b> · 목표 ${fmt(t.target)} (${sg(t.to_target_pct)}) · 손절 ${fmt(t.stop)} (여유 ${sg(t.to_stop_pct)})</div>` : ""}
+      ${t ? `<div class="ti-help" style="margin-top:8px">📌 논거 보드 <b>${esc(t.status)}</b> · 목표 ${fmt(t.target)} (${sg(t.to_target_pct)}) · 기준선(참고) ${fmt(t.stop)} (${sg(t.to_stop_pct)})</div>` : ""}
       ${vph}${flows}${dart}
       ${o.price_check === "불일치" ? `<div class="ti-mut" style="font-size:.78rem">⚠️ 야후 종가 ${fmt(o.yahoo_close)}와 불일치 — 원천 확인 필요</div>` : ""}
       ${(o.research || []).length ? `<div class="ti-mut" style="font-size:.78rem;margin-top:6px">최근 리서치: ${o.research.map(r => esc(r.broker + " — " + r.title)).join(" / ")}</div>` : ""}

@@ -91,7 +91,7 @@
   .who { font-size:.68rem; color:var(--sub); display:block; text-align:center; }
   .vbadge { font-weight:700; padding:2px 10px; border-radius:999px; font-size:.78rem; display:inline-block; }
   .b-승인 { background:#e7f6ec; color:#187a3c; } .b-보류 { background:#fff6e0; color:#946200; }
-  .b-축소 { background:#ffeede; color:#b4530a; } .b-손절 { background:#fdeaea; color:#c22525; }
+  .b-축소 { background:#ffeede; color:#b4530a; } .b-손절, .b-매도 { background:#fdeaea; color:#c22525; }
   .b-관심등록 { background:#eaf1fd; color:#1e5bb8; } .b-미결재, .b-미기재 { background:#f1f2f4; color:#777; }
   .adopt { font-size:.72rem; font-weight:800; color:#fff; border-radius:8px; padding:2px 8px; background:var(--deep); }
   .swords { font-size:.9rem; }
@@ -294,7 +294,7 @@ function copyDuo(){
 }
 
 // ---------- 2인 결재 취합 ----------
-const RANK = { '손절':5, '축소':4, '보류':3, '관심등록':2, '승인':1 };
+const RANK = { '매도':5, '손절':5, '축소':4, '보류':3, '관심등록':2, '승인':1 };
 function known(v){ return RANK[v] !== undefined; }
 function conservative(a, b){
   if (known(a) && known(b)) return RANK[a] >= RANK[b] ? a : b;

@@ -61,7 +61,7 @@ td .code{font-weight:500;color:var(--muted);font-size:.76rem}
   <div class="kpi" id="kpi"></div>
   <table><thead><tr><th>선정일</th><th class="hidem">대상 주간</th><th>게이트</th><th class="num">평균 수익률</th><th class="num">지수 대비</th><th class="num">상승 종목</th></tr></thead><tbody id="perf-body"></tbody></table>
 </div>
-<p class="note">· 채점 5축: 주간 수급 집중 · 거래량 이상 신호 · 추세·상대강도·박스 근접 · 매물대 위쪽 여유 · 다음 주 촉매 (동일 업종 최대 2종목)<br>· 종목마다 리스크·반론을 먼저 적고 상승 논거·진입 트리거·손절가·무효화 조건을 적습니다.<br>· 투자 판단의 참고 자료이며 매수·매도 권유가 아닙니다. 데이터: <code>data/weekly-top-picks.json</code> (weekly-top-picks 스킬이 게시)</p>
+<p class="note">· 채점 5축: 주간 수급 집중 · 거래량 이상 신호 · 추세·상대강도·박스 근접 · 매물대 위쪽 여유 · 다음 주 촉매 (동일 업종 최대 2종목)<br>· 종목마다 리스크·반론을 먼저 적고 상승 논거·진입 트리거·리스크 기준선(사이징용)·무효화 조건을 적습니다.<br>· 투자 판단의 참고 자료이며 매수·매도 권유가 아닙니다. 데이터: <code>data/weekly-top-picks.json</code> (weekly-top-picks 스킬이 게시)</p>
 </div>
 <script>
 (function(){
@@ -78,7 +78,7 @@ td .code{font-weight:500;color:var(--muted);font-size:.76rem}
     var P=it.picks||[];
     if(!P.length){h+='<div class="card"><div class="empty">이번 회차는 게이트 판정으로 선정 종목이 없습니다.</div></div>';m.innerHTML=h;return;}
     var done=P.some(function(p){return p.result&&p.result.ret!=null;});
-    h+='<div class="card"><h2>Top5</h2><table><thead><tr><th>#</th><th>종목</th><th class="hidem">업종</th><th class="num">점수</th><th class="num">선정 종가</th><th class="num">손절가</th>'+(done?'<th class="num">주간 수익률</th><th class="num">지수 대비</th>':'')+'</tr></thead><tbody>';
+    h+='<div class="card"><h2>Top5</h2><table><thead><tr><th>#</th><th>종목</th><th class="hidem">업종</th><th class="num">점수</th><th class="num">선정 종가</th><th class="num">기준선</th>'+(done?'<th class="num">주간 수익률</th><th class="num">지수 대비</th>':'')+'</tr></thead><tbody>';
     P.forEach(function(p,k){
       var r=p.result||{};
       h+='<tr><td>'+(p.rank||k+1)+'</td><td class="name">'+esc(p.name)+' <span class="code">'+esc(p.code)+' '+esc(p.market||'')+'</span></td><td class="hidem">'+esc(p.sector||'')+'</td><td class="num score">'+esc(p.score)+'</td><td class="num">'+won(p.entry_close)+'</td><td class="num">'+won(p.stop)+'</td>'+(done?'<td class="num">'+pct(r.ret)+'</td><td class="num">'+pct(r.excess)+'</td>':'')+'</tr>';
@@ -92,7 +92,7 @@ td .code{font-weight:500;color:var(--muted);font-size:.76rem}
         '<div class="row"><b>리스크·반론</b><span class="risk">'+esc(p.risk||'—')+'</span>'+
         '<b>상승 논거</b><span>'+esc(p.thesis||'—')+'</span>'+
         '<b>진입 트리거</b><span>'+esc(p.trigger||'—')+'</span>'+
-        '<b>손절가</b><span>'+won(p.stop)+'</span>'+
+        '<b>리스크 기준선(참고)</b><span>'+won(p.stop)+'</span>'+
         '<b>무효화 조건</b><span>'+esc(p.invalid||'—')+'</span></div></div>';
     });
     h+='</div>';

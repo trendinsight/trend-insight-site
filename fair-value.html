@@ -274,7 +274,7 @@ function layerTechnical(c,price,band){
   else if(pos==='저평가')verdict='관심 — 바닥 확인 대기';
   else if(pos==='적정'&&setup==='양호')verdict='보유 — 추세 추종';
   else if(pos==='적정')verdict='관망';
-  else if(setup==='양호')verdict='보유 — 분할익절·손절선 관리';
+  else if(setup==='양호')verdict='보유 — 분할 이익 실현 관리';
   else verdict='분할매도 검토';
   return {mas,aligned,reversed:reversed_,rsi:r!=null?Math.round(r*10)/10:null,setup,pos,upside,verdict};
 }

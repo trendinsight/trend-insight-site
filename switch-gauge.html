@@ -106,7 +106,7 @@ function render(rec){
   h+='</div>';
 
   h+='<div class="grid2">';
-  h+='<div class="card"><h2>터틀 실행 플랜 <span style="font-size:.75rem;color:var(--muted);font-weight:600">1% 리스크 · 2N 손절</span></h2>';
+  h+='<div class="card"><h2>터틀 실행 플랜 <span style="font-size:.75rem;color:var(--muted);font-weight:600">1% 리스크 · 2N 기준선(사이징)</span></h2>';
   const p=rec.plan;
   if(p){
     h+='<div class="kv"><span>대상</span><b>'+p.name+'</b></div>';
@@ -114,7 +114,7 @@ function render(rec){
     h+='<div class="kv"><span>N (20일 ATR)</span><b>'+fmt(p.N)+'</b></div>';
     if(p.unit_qty!=null){
       h+='<div class="kv"><span>1유닛</span><b>'+fmt(p.unit_qty)+'주 ('+fmt(p.unit_value)+'원)</b></div>';
-      h+='<div class="kv"><span>손절가 (2N)</span><b style="color:var(--red)">'+fmt(p.stop)+'원</b></div>';
+      h+='<div class="kv"><span>리스크 기준선 (2N·참고)</span><b style="color:var(--red)">'+fmt(p.stop)+'원</b></div>';
       h+='<div class="kv"><span>피라미딩 (+0.5N)</span><b>'+(p.pyramid||[]).map(fmt).join(" / ")+'</b></div>';
     } else h+='<div class="kv"><span>수량</span><b class="no">자본 미지정</b></div>';
   } else h+='<div class="empty" style="padding:30px 0">현금 상태 — 보유 포지션 없음</div>';

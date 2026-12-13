@@ -42,7 +42,7 @@
   .stock { font-weight:700; font-size:1.05rem; }
   .badge { margin-left:auto; font-size:.82rem; font-weight:700; padding:3px 12px; border-radius:999px; }
   .b-승인 { background:#e7f6ec; color:#187a3c; } .b-보류 { background:#fff6e0; color:#946200; }
-  .b-축소 { background:#ffeede; color:#b4530a; } .b-손절 { background:#fdeaea; color:#c22525; }
+  .b-축소 { background:#ffeede; color:#b4530a; } .b-손절, .b-매도 { background:#fdeaea; color:#c22525; }
   .summaryline { color:var(--sub); font-size:.88rem; margin-top:6px; }
   .lights { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
   .light { display:flex; align-items:center; gap:5px; font-size:.78rem; color:var(--sub); background:#f7f7f9; border-radius:999px; padding:3px 10px; }
@@ -111,14 +111,15 @@
     <span class="chip" data-v="승인">승인</span>
     <span class="chip" data-v="보류">보류</span>
     <span class="chip" data-v="축소">축소</span>
-    <span class="chip" data-v="손절">손절</span>
+    <span class="chip" data-v="매도">매도</span>
+    <span class="chip" data-v="손절">손절(구 기록)</span>
     <select id="stockSel"><option value="전체">종목 전체</option></select>
   </div>
   <div id="list"></div>
   <p class="foot">본 자료는 내부 의사결정 참고용 기록이며 특정 종목의 매수·매도를 권유하지 않습니다. 투자의 최종 판단과 책임은 투자자 본인에게 있습니다.</p>
 </div>
 <script>
-const VC = { "승인":"var(--g)", "보류":"var(--y)", "축소":"var(--o)", "손절":"var(--r)" };
+const VC = { "승인":"var(--g)", "보류":"var(--y)", "축소":"var(--o)", "손절":"var(--r)", "매도":"var(--r)" };
 const GOOD = ["순풍","유효","BUY_POINT","매집","정상","HOLD","비해당"];
 const BAD  = ["역풍","훼손","NO_SETUP","분산","위반","SELL","해당","부재"];
 const MID  = ["중립","약화","SETUP","주의","WATCH","EXTENDED"];

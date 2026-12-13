@@ -111,10 +111,10 @@ function render(rec){
     h+='<div class="row"><b>'+STRAT_KO[k]+'</b><span class="pill '+pillCls(k,sm[k])+'">'+(sm[k]||"—")+'</span></div>';
   });
   h+='</div></div>';
-  h+='<div class="card"><h2>인버스 ETF 플랜 <span style="font-size:.75rem;color:var(--muted);font-weight:600">터틀 ATR · 2N 손절</span></h2>';
+  h+='<div class="card"><h2>인버스 ETF 플랜 <span style="font-size:.75rem;color:var(--muted);font-weight:600">터틀 ATR · 2N 기준선(사이징)</span></h2>';
   const ip=rec.inverse_plans||[];
   if(ip.length){
-    h+='<table><tr><th>ETF</th><th>종가</th><th>N</th><th>손절</th><th>진입</th></tr>';
+    h+='<table><tr><th>ETF</th><th>종가</th><th>N</th><th>기준선</th><th>진입</th></tr>';
     ip.forEach(p=>{
       h+='<tr><td>'+p.name+'</td><td>'+fmt(p.close)+'</td><td>'+fmt(p.atr_n)+'</td><td>'+fmt(p.stop)+'</td><td>'+(p.allowed_now?'<span style="color:#c62828;font-weight:700">가능</span>':'<span style="color:#8a97a8">불가</span>')+'</td></tr>';
     });

@@ -797,8 +797,8 @@ async function wlsJudge(env, code, cyc) {
     else { v = "buy"; why = "추세 강세 + 과열 아님 — 매수 우위"; }
   } else if (tech === 2) { v = "hold"; why = "추세 신호 엇갈림(중립) — 보유 유지, 신규 진입 보류"; }
   else if (temp != null && temp <= 25) { v = "wait"; sub = "과매도"; why = "추세 약세지만 과매도 — 투매보다 반등 확인 대기"; }
-  else { v = "sell"; why = "추세 약세 — 비중 축소·손절선 점검"; }
-  if (ts === "BROKEN") { v = "sell"; sub = "논거"; why = "논거 보드 BROKEN(논거 훼손) — 매도 원칙"; }
+  else { v = "hold"; sub = "약세"; why = "추세 약세 — 신규·추가 매수 보류 (손절하지 않음: 매도는 이익 실현·기업 중대 위험·현금 필요일 때만)"; }
+  if (ts === "BROKEN") { v = "hold"; sub = "논거"; why = "논거 보드 BROKEN(논거 훼손) — 추가 매수 중단. 수익 구간이면 이익 실현 검토, 파산·상폐 등 중대 위험이면 매도"; }
   else if (ts === "WEAKENED" && v === "buy") { v = "hold"; sub = "논거↓"; why = "기술적으로는 매수 신호지만 논거 약화(WEAKENED) — 추가 매수 보류"; }
   const bits = [`기술 ${tech}/4(${s.verdict})`];
   if (temp != null) bits.push(`온도 ${temp}°${zoneTxt ? " " + zoneTxt : ""}`);
@@ -1121,10 +1121,12 @@ async function handleRisk(req, url, env) {
 }
 
 
-/* ═══════════════ Stop-Loss Radar (/api/stoploss/*) ═══════════════
-   5가지 매도 기준(50일선 붕괴·시장 천장·분산일·클라이맥스 탑·트레일링 스탑)
-   + 리스크 규정 손절선(매입가 대비 -stop_loss_pct%)으로 보유종목을
-   SELL/WATCH/HOLD 판정. 크론이 상위 N종목을 자동 점검해 KV에 저장하고
+/* ═══════════════ 매도 판정 (/api/stoploss/*) — 2026-12-13 3사유 개편 ═══════════════
+   손절 규칙 매도는 하지 않는다. 매도 사유는 ① 이익 실현 ② 기업의 중대 위험 ③ 현금 필요뿐.
+   5가지 기술 신호(50일선 붕괴·시장 천장·분산일·클라이맥스 탑·트레일링)는
+   수익 구간(현재가 > 매입가)일 때만 이익 실현 SELL/WATCH로 쓰고,
+   손실 구간·매입가 미상이면 '참고' 표시만 하고 HOLD.
+   (중대 위험·현금 필요는 stop-loss-screener 스킬이 판정. WTT/제로 투 원은 자체 규칙) 크론이 상위 N종목을 자동 점검해 KV에 저장하고
    신규 SELL/WATCH 신호를 텔레그램으로 알린다. */
 
 const SL = {
@@ -1207,7 +1209,7 @@ async function slMarket() {
   return out;
 }
 
-// ── 종목 판정 (기준 1·3·4·5 + 규정 손절선) ──
+// ── 종목 판정 (기술 신호 1·3·4·5 → 수익 구간에서만 이익 실현 판정) ──
 function slAnalyzeStock(rows, holding, marketOverall, trailPct, stopLossPct) {
   const n = rows.length;
   const closes = rows.map(r => r.close);
@@ -1279,16 +1281,10 @@ function slAnalyzeStock(rows, holding, marketOverall, trailPct, stopLossPct) {
     score += 15;
   }
 
-  // 규정 손절선 (리스크 규정 §2.1: 매입가 대비 -stop_loss_pct%)
+  // 손익 (규정 손절선은 2026-12-13 폐지 — 손실만으로는 매도하지 않음)
   const buyPrice = holding.buy_price || null;
   let pnl = null;
-  if (buyPrice) {
-    pnl = (price / buyPrice - 1) * 100;
-    if (stopLossPct && pnl <= -stopLossPct) {
-      signals.push(["CRIT", "STOP_PRICE", `규정 손절선 이탈 — 매입가 ${won(buyPrice)} 대비 ${R1(pnl)}% (규정 -${stopLossPct}%)`]);
-      score += 40;
-    }
-  }
+  if (buyPrice) pnl = (price / buyPrice - 1) * 100;
 
   // 6. 이익 구간 과매수 — 부분 익절(TRIM) 신호 (등급 TP, 위험점수 미가산)
   const extPct = ma50 != null ? (price / ma50 - 1) * 100 : 0;
@@ -1314,15 +1310,25 @@ function slAnalyzeStock(rows, holding, marketOverall, trailPct, stopLossPct) {
   const nWarn = signals.filter(s => s[0] === "WARN").length;
   if (marketOverall === "RISK_OFF") {
     score = Math.round(score * 1.25);
-    if (nCrit === 0 && nWarn >= 2) {
-      signals.push(["CRIT", "MARKET_TOP", "시장 천장 국면 — 복수 경고 신호로 손절 후보 승격"]);
+    if (nCrit === 0 && nWarn >= 2 && pnl != null && pnl > 0) {
+      signals.push(["CRIT", "MARKET_TOP", "시장 천장 국면 — 복수 경고 신호로 이익 실현 승격"]);
       nCrit++;
     }
   } else if (marketOverall === "CAUTION" && nWarn >= 1) {
     signals.push(["INFO", "MARKET_CAUTION", "시장 주의 국면 — 경고 신호 주시"]);
   }
 
-  const verdict = nCrit >= 1 ? "SELL" : nWarn >= 1 ? "WATCH" : nTP >= 1 ? "TRIM" : "HOLD";
+  // 3사유 원칙: 기술 신호는 수익 구간에서만 매도(이익 실현) 근거. 손실·매입가 미상 → 참고 + HOLD
+  let verdict, reason = null;
+  if (pnl != null && pnl > 0) {
+    verdict = nCrit >= 1 ? "SELL" : nWarn >= 1 ? "WATCH" : nTP >= 1 ? "TRIM" : "HOLD";
+    if (verdict === "SELL") reason = `이익 실현(+${R1(pnl)}%)` + (pnl < 5 ? " — 분할(절반) 익절 권장" : "");
+    else if (verdict === "WATCH") reason = `이익 보호 감시(+${R1(pnl)}%)`;
+  } else {
+    verdict = "HOLD";
+    if (nCrit || nWarn) reason = pnl == null ? "매입가 미상 — 기술 신호는 참고만" : `손실 구간(${R1(pnl)}%) — 기술 신호는 참고, 손절하지 않음`;
+    for (const sg of signals) if (sg[0] === "CRIT" || sg[0] === "WARN") { sg[0] = "INFO"; sg[2] += " (참고)"; }
+  }
   return {
     code: holding.code,
     name: holding.name || holding.code,
@@ -1335,7 +1341,7 @@ function slAnalyzeStock(rows, holding, marketOverall, trailPct, stopLossPct) {
     distribution_days: dist,
     drawdown_from_peak: R1(drawdown),
     pnl_pct: pnl != null ? R1(pnl) : null,
-    verdict, score,
+    verdict, reason, score,
     trim_level: nTP,
     signals: signals.map(([grade, code2, msg]) => ({ grade, code: code2, msg })),
   };
@@ -1391,7 +1397,7 @@ async function slTelegram(env, text) {
   return res.ok;
 }
 
-const SL_VLABEL = { SELL: "즉시 손절 후보", WATCH: "경고(감시)", TRIM: "부분 익절 후보", HOLD: "유지" };
+const SL_VLABEL = { SELL: "이익 실현 매도", WATCH: "이익 보호 감시", TRIM: "부분 익절 후보", HOLD: "보유" };
 
 // ── 자동 점검(크론·수동 refresh 공용): 상위 N 스캔 → KV 저장 → 신규 신호 알림 ──
 async function slRefresh(env, { notify = false, topN = SL.AUTO_TOP_N, trailPct = SL.TRAIL_PCT, session = "close" } = {}) {
@@ -1427,10 +1433,10 @@ async function slRefresh(env, { notify = false, topN = SL.AUTO_TOP_N, trailPct =
     const mkLine = r => {
       const sigs = r.signals.filter(s => s.grade !== "INFO").map(s => "· " + s.msg).join("\n");
       const icon = r.verdict === "SELL" ? "🔴" : "🟡";
-      return `${icon} <b>${r.name}</b>(${r.code}) — ${SL_VLABEL[r.verdict]}` +
+      return `${icon} <b>${r.name}</b>(${r.code}) — ${SL_VLABEL[r.verdict]}${r.reason ? " · " + r.reason : ""}` +
         (r.pnl_pct != null ? ` (손익 ${r.pnl_pct > 0 ? "+" : ""}${r.pnl_pct}%)` : "") + "\n" + sigs;
     };
-    const head = session === "intraday" ? "📡 손절 레이더 (장중 참고)" : "📡 손절 레이더 (종가 확정)";
+    const head = session === "intraday" ? "📡 매도 판정 — 이익 실현 (장중 참고)" : "📡 매도 판정 — 이익 실현 (종가 확정)";
     const mktLine = `시장: ${market.overall === "RISK_OFF" ? "⚠️ 시장 천장/조정 신호" : market.overall === "CAUTION" ? "주의" : "정상"}`;
     const text = [head, mktLine, "", ...escalated.slice(0, 10).map(mkLine),
       escalated.length > 10 ? `…외 ${escalated.length - 10}종목` : "",
@@ -1537,7 +1543,7 @@ async function handleJournal(req, url, env, ctx) {
       const rr = stop && tgt && ep > stop ? R2((tgt - ep) / (ep - stop)) : null;
       const text = [`📘 <b>매수 기록</b> — ${body.name || body.code}(${body.code})`,
         `진입 ${tjWon(ep)}${body.qty ? ` × ${(+body.qty).toLocaleString("ko-KR")}주` : ""}`,
-        stop ? `손절 ${tjWon(stop)} (${R1((stop / ep - 1) * 100)}%)${tgt ? ` · 목표 ${tjWon(tgt)}` : ""}${rr ? ` · 손익비 ${rr}` : ""}` : "⚠️ 손절가 미설정 — 규정 위반",
+        stop ? `리스크 기준선 ${tjWon(stop)} (${R1((stop / ep - 1) * 100)}%, 사이징용·매도 기준 아님)${tgt ? ` · 목표 ${tjWon(tgt)}` : ""}${rr ? ` · 손익비 ${rr}` : ""}` : (tgt ? `목표 ${tjWon(tgt)}` : "목표가 미설정"),
         body.thesis ? `논거: ${body.thesis}` : "⚠️ 논거 미작성",
         TJ_SITE].join("\n");
       ctx.waitUntil(slTelegram(env, text).catch(() => {}));
@@ -2507,8 +2513,13 @@ function bbsJudge(rows, h, opt, tf = "day") {
   const stopPx = avg > 0 ? avg * (1 - opt.stop) : null;
   const base = BBS_ZONES[zi].act[t];
   let fin = base, why = `${BBS_TR[t]} · ${BBS_ZONES[zi].name}`;
-  if (qty > 0 && stopPx != null && P <= stopPx) { fin = "전액매도"; why = `손절선(평단 −${Math.round(opt.stop * 100)}%) 이탈`; }
-  else if (opt.ch && qty > 0 && P < ch) { fin = "전액매도"; why = "샹들리에 스탑 이탈"; }
+  // 2026-12-13 매도 3사유 원칙: 손절선 매도 폐지. 매도(추가매도·전액매도·샹들리에)는 수익 구간(현재가 > 평단)에서만 = 이익 실현.
+  // stopPx는 '리스크 기준선' 참고 표시용으로만 남긴다.
+  const inProfit = qty > 0 && avg > 0 && P > avg;
+  if (opt.ch && inProfit && P < ch) { fin = "전액매도"; why = "샹들리에 이탈 — 이익 실현"; }
+  else if ((base === "추가매도" || base === "전액매도") && qty > 0 && !inProfit) {
+    fin = "홀딩"; why += avg > 0 ? " · 손실 구간 — 손절하지 않음(매도 신호는 참고)" : " · 평단 미상 — 매도 신호는 참고";
+  }
   else if (base === "추가매수") {
     if (remain <= 0) { fin = "홀딩"; why += " · 매수 구간이나 예산 소진"; }
     else if (opt.sq && bwp <= SQTH) { fin = "홀딩"; why += " · 스퀴즈(방향 대기)"; }
@@ -2597,7 +2608,7 @@ function bbfState(rows, tf) {
   return { date: rows[i].date, price: c[i], pb: pb[i], z, t, b, s, bwp, vol, rg, ma: ma[i], up: up[i], dn: dn[i], malag, LAG: T.LAG };
 }
 
-// opt: {avg, stop} — 손절가 도달 확률(반사원리 근사)에 사용
+// opt: {avg, stop} — 리스크 기준선 도달 확률(반사원리 근사, 참고용)에 사용
 function bbfForecast(rows, tf, opt = {}) {
   const st = bbfState(rows, tf), TB = BBF_TABLE.tf[tf], key = `${st.z},${st.t},${st.b},${st.s}`, cell = TB.cells[key];
   const R = v => Math.round(v), P = st.price, w = st.up - st.dn;
@@ -2655,15 +2666,15 @@ function bbfCompact(rows, tf, h, opt) {
   } catch (e) { return null; }
 }
 
-// 주간 예측 알림 — 손절선 도달 위험 · 추가매수 종목의 다음 가격대 · 특이 국면
+// 주간 예측 알림 — 리스크 기준선 도달 확률(참고) · 추가매수 종목의 다음 가격대 · 특이 국면
 function bbfMessage(d) {
   const R = d.results.filter(r => r.fc);
   if (!R.length) return null;
   const fmt = v => Number(v).toLocaleString("ko-KR"), nm = r => r.name || r.code;
   const out = [`🔮 <b>보유종목 2주 예측</b> (${d.tf === "week" ? "주봉" : "일봉"} · 같은 상태 과거 표본 기준)`];
   const risk = R.filter(r => r.fc.stop && r.fc.stop.p >= 30).sort((a, b) => b.fc.stop.p - a.fc.stop.p);
-  if (risk.length) { out.push("", `⚠️ <b>손절선 도달 위험</b> (2주 내 30%↑, ${risk.length}종목)`);
-    risk.slice(0, 10).forEach(r => out.push(`· ${nm(r)} 손절가 ${fmt(r.fc.stop.price)} → ${r.fc.stop.p}%`)); }
+  if (risk.length) { out.push("", `ℹ️ <b>리스크 기준선 도달 확률</b> (참고 — 손절하지 않음, 2주 내 30%↑, ${risk.length}종목)`);
+    risk.slice(0, 10).forEach(r => out.push(`· ${nm(r)} 기준선 ${fmt(r.fc.stop.price)} → ${r.fc.stop.p}%`)); }
   const buy = R.filter(r => r.verdict === "추가매수" && r.fc.below).sort((a, b) => b.fc.below.p - a.fc.below.p);
   if (buy.length) { out.push("", "🔴 <b>추가매수 종목 — 아래 가격대 2주 내 도달 확률</b> (높으면 서두르지 말고 지정가)");
     buy.slice(0, 12).forEach(r => out.push(`· ${nm(r)} ${r.fc.below.n} ${fmt(r.fc.below.px)} → ${r.fc.below.p}%`)); }
@@ -4114,7 +4125,7 @@ const AI_TOOLS = [
     name: "entity_timeline",
     description:
       "한 종목의 전체 기록을 한 번에 가져온다. 종목에 대한 질문이면 가장 먼저 이 도구를 쓴다. " +
-      "종목 마스터·판정 타임라인(스킬 경계를 넘어 시간순)·투자 논거(목표가/손절가/훼손조건)·" +
+      "종목 마스터·판정 타임라인(스킬 경계를 넘어 시간순)·투자 논거(목표가/리스크 기준선/훼손조건)·" +
       "관련 교훈·최근 포트 비중·최근 심리온도를 함께 반환한다.",
     input_schema: {
       type: "object",
@@ -4177,7 +4188,7 @@ const AI_TOOLS = [
       "- trend_rider: 추세 단계·강도·상대강도·트레일링 출구 — 종목코드 필수\n" +
       "- supply_demand: 투자자별 수급(매집수량·분산비율·매수여력) — 종목코드 필수\n" +
       "- volume: 거래량 판독 — 종목코드 있으면 개별, 없으면 전 시장 스캔\n" +
-      "- stop_loss: 보유종목 손절 스크리닝 — 종목코드 불필요\n" +
+      "- stop_loss: 보유종목 매도 판정(이익 실현·중대 위험·현금 필요 3사유) — 종목코드 불필요\n" +
       "종목코드가 필요한 작업인데 6자리 코드를 모르면 먼저 entity_timeline 으로 확인한 뒤 args.ticker 에 넣는다.\n" +
       "이 목록에 없는 요청(종합분석·결재·리포트 작성·거시 분석 등)은 **등록하지 말고**, " +
       "PC에서 직접 해당 스킬을 실행해야 한다고 안내한다.\n" +
@@ -4389,9 +4400,9 @@ const AI_BOARDS = [
   ["sejong-data", "세종 재무데이터", "sejong-data", "sejong-data.html", "2,555종목 분기 재무 (종목 찾기 전용, find 필수)"],
   // ── 종목 판단·결재 ──
   ["thesis-board", "논거 보드", "investment-thesis", "thesis-board.html", "보유·관심 종목 투자 논거 상태"],
-  ["decision-board", "결재 보드(팀장)", "team-leader", "decision-board.html", "승인/축소/보류/손절 결재"],
+  ["decision-board", "결재 보드(팀장)", "team-leader", "decision-board.html", "승인/축소/보류/매도 결재"],
   ["kongming-board", "공명 책략 보드", "kongming", "kongming-board.html", "공명 5축 결재, 역풍 축 빈도"],
-  ["stoploss", "손절 스크리너", "stop-loss-screener", "", "보유종목 SELL/WATCH/HOLD, 트레일링"],
+  ["stoploss", "매도 판정", "stop-loss-screener", "", "3사유(이익 실현·중대 위험·현금 필요)만 매도, 손절 없음"],
   ["adjusted-value", "조정 적정주가", "adjusted-fair-value", "adjusted-value.html", "컨센서스 × 26변수 조정 적정가"],
   ["forensic", "포렌식 체크리스트", "forensic-checklist", "forensic.html", "회계·지배구조 GO/NO-GO"],
   ["annual-report", "사업보고서 쉬운 요약", "annual-report-digest", "annual-report.html", "사업보고서 핵심 요약·초등학생 설명·CB/BW/EB 연결/별도 재점검"],
@@ -4686,10 +4697,11 @@ function aiSystemPrompt(todayKST) {
     "   보드 수치는 보드 안의 날짜(updated/date/asof) 또는 kv_updated 를 기준일로 밝힌다.",
     "3. 종목 판단을 말하기 전 **entity_timeline으로 논거 상태와 교훈을 먼저 확인한다.**",
     "   논거가 BROKEN인데 보유 중이거나, 관련 실수 패턴(hit_count≥2)이 있으면 **그 사실을 답변 맨 앞에 먼저 알린다.**",
-    "4. 매수·매도 방향을 말할 때는 **반드시 무효화 조건(손절가·훼손 조건)을 함께** 제시한다. 없으면 없다고 밝힌다.",
+    "4. 매수·매도 방향을 말할 때는 **반드시 무효화 조건(논거 훼손 조건)을 함께** 제시한다. 없으면 없다고 밝힌다.",
+    "4-1. **매도 원칙(2026-12-13)**: 손절 규칙에 따른 매도는 권하지 않는다. 매도 사유는 ① 이익 실현(수익 구간) ② 기업의 중대 위험(파산·상장폐지·관리종목·감사의견 거절 등) ③ 현금 필요 세 가지뿐이다. 손실 구간의 기술적 약세는 '추가 매수 보류'로만 말한다. 예외: Weekly Trend Trading(제로 투 원)은 자체 규칙(시간 손절 등)을 따른다.",
     "5. 데이터가 오래됐으면(포트 30일↑, 온도 7일↑) 그 사실을 먼저 경고한다. 낡은 수치를 현재처럼 말하지 않는다.",
     "6. **너는 저장된 기억만 읽는다. 새로 계산하지 못한다.** 진입 타이밍·보조지표 점수·추세 진단·" +
-    "수급·거래량·손절 스크리닝 6종은 enqueue_job 으로 PC에 넘긴다(추측 금지). " +
+    "수급·거래량·매도 판정 6종은 enqueue_job 으로 PC에 넘긴다(추측 금지). " +
     "그 6종 밖의 계산(종합분석·결재·리포트·거시분석 등)은 큐에 넣지 말고 " +
     "\"PC에서 해당 스킬을 직접 실행해야 한다\"고 안내한다.",
     "",
@@ -5667,11 +5679,16 @@ async function colFinalize(env, st) {
     const o = st.stocks[t.code]; if (!o || !o.close) continue;
     o.thesis = { status: t.status, target: t.target, stop: t.stop,
       to_target_pct: t.target ? colPct(t.target, o.close) : null, to_stop_pct: t.stop ? colPct(o.close, t.stop) : null };
-    if (t.stop && o.close <= t.stop) alerts.push(`🛑 ${o.name} 종가 ${o.close.toLocaleString()} ≤ 손절가 ${t.stop.toLocaleString()}`);
-    else if (t.stop && o.thesis.to_stop_pct < 3) alerts.push(`⚠️ ${o.name} 손절가까지 ${o.thesis.to_stop_pct}%`);
-    if (t.target && o.close >= t.target) alerts.push(`🎯 ${o.name} 목표가 ${t.target.toLocaleString()} 도달`);
+    // 2026-12-13: 손절가 알림 폐지 (리스크 기준선은 참고 표시만). 목표가 도달 = 이익 실현 검토
+    if (t.target && o.close >= t.target) alerts.push(`🎯 ${o.name} 목표가 ${t.target.toLocaleString()} 도달 — 이익 실현 검토`);
   }
-  for (const d of (st.dart && st.dart.items) || []) { const o = st.stocks[d.code]; if (o) (o.disclosures = o.disclosures || []).push(d); }
+  // 기업 중대 위험 공시 감시 (매도 3사유 중 ②)
+  const CORP_RISK_RE = /감사의견|의견거절|부적정|한정|계속기업|관리종목|상장적격성|상장폐지|회생절차|파산|부도|은행거래정지|자본잠식|매매거래정지|횡령|배임/;
+  for (const d of (st.dart && st.dart.items) || []) {
+    const o = st.stocks[d.code]; if (o) (o.disclosures = o.disclosures || []).push(d);
+    const title = String(d.report_nm || d.title || d.name || "");
+    if (o && CORP_RISK_RE.test(title)) alerts.push(`🚨 ${o.name} 기업 중대 위험 공시 — ${title} (매도 사유 ② 확인 필요)`);
+  }
 
   const data = { ymd: st.ymd, updated: new Date().toISOString(), started: st.started,
     sources: ["네이버 증권(일봉·통합·수급)", "키움 REST(투자자별 수급)", "야후 파이낸스(종가 교차검증)", "DART(공시·정기보고서 실적)"]

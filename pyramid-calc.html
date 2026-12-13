@@ -75,7 +75,7 @@ tr.total td{background:#f2f6fd;font-weight:800;color:var(--navy);border-bottom:n
     </div>
     <div class="ingrid" style="margin-top:14px">
       <div class="field"><label>추가 매수 간격 <span class="unit">% (2~5차 단가 자동 제안)</span></label><input type="text" id="step" inputmode="decimal" value="5"></div>
-      <div class="field"><label>손절 기준 <span class="unit">% (1차 단가 기준)</span></label><input type="text" id="stopPct" inputmode="decimal" value="7"></div>
+      <div class="field"><label>리스크 기준선 <span class="unit">% (1차 단가 기준 · 추가 진입 중단선)</span></label><input type="text" id="stopPct" inputmode="decimal" value="7"></div>
     </div>
   </div>
 
@@ -109,7 +109,7 @@ tr.total td{background:#f2f6fd;font-weight:800;color:var(--navy);border-bottom:n
       <div class="stat"><div class="k">총 매수수량</div><div class="v" id="sQty">—</div></div>
       <div class="stat"><div class="k">총 투입금액</div><div class="v" id="sInv">—</div></div>
       <div class="stat hl"><div class="k">최종 평균단가</div><div class="v" id="sAvg">—</div></div>
-      <div class="stat"><div class="k">손절가 (1차 기준)</div><div class="v" id="sStop">—</div></div>
+      <div class="stat"><div class="k">리스크 기준선 (1차 기준)</div><div class="v" id="sStop">—</div></div>
       <div class="stat"><div class="k">총 실현손익 (전량 매도 시)</div><div class="v" id="sPnl">—</div></div>
       <div class="stat"><div class="k">전체 수익률</div><div class="v" id="sRet">—</div></div>
       <div class="stat"><div class="k">평균 매도단가</div><div class="v" id="sSell">—</div></div>
@@ -121,8 +121,8 @@ tr.total td{background:#f2f6fd;font-weight:800;color:var(--navy);border-bottom:n
     <h3>사용 기준</h3>
     <b>피라미드 배분</b> — 1차 배분금이 가장 크고 2~5차로 갈수록 일정 비율(자동 산출)로 줄어듭니다. 1차 배분금은 전체의 <b>20%보다 크게</b> 잡아야 정통 피라미드(체감형)가 됩니다.<br>
     <b>추가 진입 원칙</b> — 직전 차수가 수익 중일 때만(단가 상승 확인) 다음 차수를 진입합니다. 하락 시 물타기 용도가 아닙니다.<br>
-    <b>손절</b> — 1차 단가 대비 설정 % 이탈 시 전량 청산이 원칙입니다. 2차 이후 진입분은 평균단가가 올라가 있으므로 손절선 관리에 특히 유의하세요.<br>
-    <b>매도</b> — 기본 30/30/40% 3분할입니다. 실현손익은 최종 평균단가 기준으로 계산됩니다.
+    <b>리스크 기준선</b> — 1차 단가 대비 설정 % 아래로 내려가면 다음 차수 진입을 멈춥니다. <b>손절은 하지 않습니다</b> — 매도는 이익 실현·기업 중대 위험·현금 필요일 때만입니다.<br>
+    <b>매도(이익 실현)</b> — 기본 30/30/40% 3분할입니다. 실현손익은 최종 평균단가 기준으로 계산됩니다.
   </div>
   <p class="disclaimer">본 계산기는 참고용 도구이며 특정 종목의 매수·매도를 권유하지 않습니다. 투자의 최종 판단과 책임은 투자자 본인에게 있습니다.</p>
 </div>

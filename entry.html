@@ -106,7 +106,7 @@ header{display:flex;align-items:center;gap:14px;padding:12px 18px;flex-wrap:wrap
   <nav class="navlinks">
     <a href="cockpit.html">콕핏</a>
     <a href="gauge.html">온도계</a>
-    <a href="stoploss.html">손절점검</a>
+    <a href="stoploss.html">매도 판정</a>
     <a href="index.html">홈</a>
   </nav>
 </header>
@@ -127,7 +127,7 @@ header{display:flex;align-items:center;gap:14px;padding:12px 18px;flex-wrap:wrap
 
   <div class="disclaimer">
     판정 기준: 미너비니 트렌드 템플릿(7조건) → VCP 변동성 수축 / 다바스 박스 → 피벗 돌파(+거래량 1.5배) · 추격 한도 +5% · SETUP 근접 12%<br>
-    사이징: 터틀 N(20일 ATR) — 1유닛 = 자본×리스크% ÷ 2N · 손절 2N · 피라미딩 +0.5N 간격 3회<br>
+    사이징: 터틀 N(20일 ATR) — 1유닛 = 자본×리스크% ÷ 2N · 리스크 기준선 2N(사이징용, 손절 아님) · 피라미딩 +0.5N 간격 3회<br>
     본 신호는 규칙 기반 참고 자료이며, 매매 실행과 최종 판단의 책임은 이용자 본인에게 있습니다.
   </div>
 </div>
@@ -256,7 +256,7 @@ function renderAll(){
         ${r.darvas.found ? `<div class="row"><span class="k">박스 (${r.darvas.days_in_box}일)</span><span class="v">${fmt(r.darvas.bottom)} ~ ${fmt(r.darvas.top)}</span></div>` : ""}
         ${s && s.shares > 0 ? `
         <div class="row"><span class="k">1유닛 (N=${fmt(r.atr20)})</span><span class="v">${s.shares.toLocaleString()}주 ≈ ${fmt(s.cost / 10000)}만원</span></div>
-        <div class="row"><span class="k">손절 (2N)</span><span class="v" style="color:var(--setup)">${fmt(s.stop)} (-${s.stopPct}%)</span></div>
+        <div class="row"><span class="k">리스크 기준선 (2N·참고)</span><span class="v" style="color:var(--setup)">${fmt(s.stop)} (-${s.stopPct}%)</span></div>
         <div class="pyr">피라미딩 +0.5N: ${s.pyr.map(fmt).join(" → ")}</div>` :
         (s ? `<div class="note">⚠ 자본·리스크 설정으로는 1주도 매수 불가</div>` : "")}
         ${(r.notes || []).map(n => `<div class="note">⚠ ${n}</div>`).join("")}`;

@@ -44,7 +44,7 @@
 <div class="wrap">
   <div class="brand">Trend Insight</div>
   <h1>피라미드 매수 계산기</h1>
-  <p class="desc">터틀 ATR 사이징 · 1유닛 = 자본×리스크% ÷ N · 손절 = 마지막 진입가 −2N · +0.5N 간격 최대 4유닛</p>
+  <p class="desc">터틀 ATR 사이징 · 1유닛 = 자본×리스크% ÷ N · 리스크 기준선 = 마지막 진입가 −2N(사이징·불타기 중단선, 손절 아님) · +0.5N 간격 최대 4유닛</p>
 
   <div class="grid-in">
     <div><label>종목명</label><input id="name" type="text" value="종목명" /></div>
@@ -61,7 +61,7 @@
       <thead>
         <tr>
           <th>유닛</th><th>진입가</th><th>수량</th><th>누적수량</th>
-          <th>누적평단</th><th>손절가(전체)</th><th>손절 시 손실</th><th>자본대비</th>
+          <th>누적평단</th><th>기준선(전체)</th><th>기준선까지 평가손실</th><th>자본대비</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -106,11 +106,11 @@
       ['1유닛 수량', won(unitQty)+'주'],
       ['4유닛 투입금', won(total4)+'원'],
       ['최대 리스크', '−'+won(maxLoss)+'원 ('+pct(maxLossP)+'%)'],
-      ['1유닛 손절가', won(firstStop)+'원']
+      ['1유닛 리스크 기준선', won(firstStop)+'원']
     ].map(function(c){ return '<div class="card"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>'; }).join('');
     var msgs=[];
     if(unit1Ratio>20) msgs.push({t:'⚠ 1유닛 투입금이 자본의 '+pct(unit1Ratio)+'% — 20% 초과. N이 작은 저변동 구간일 수 있으니 수량 상한 검토 필요.',a:true});
-    msgs.push({t:'진입 무효화 조건: 1유닛 손절가 '+won(firstStop)+'원 이탈 시 계획 폐기.',a:false});
+    msgs.push({t:'1유닛 리스크 기준선 '+won(firstStop)+'원 아래로 내려가면 추가 유닛(불타기)만 중단 — 보유분은 손절하지 않습니다. 매도는 이익 실현·기업 중대 위험·현금 필요일 때만.',a:false});
     warn.innerHTML=msgs.map(function(m){ return '<div'+(m.a?' class="alert"':'')+'>'+m.t+'</div>'; }).join('');
   }
   W.forEach(function(el){ el.addEventListener('input', calc); });

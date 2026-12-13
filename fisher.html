@@ -341,7 +341,7 @@ function render(){
       <div class="qd">해당되는 것을 체크하세요. <b>하나라도 걸리면 판정이 한 단계 보수화됩니다.</b></div>
       <div class="bias">
         ${[['b1','확증편향 — 같은 논거만 찾고 있다'],['b2','최근성 — 최근에 올라서 사고 싶다'],
-           ['b3','손실회피 — 손절을 미루는 중이다'],['b4','군집 — 다들 사니까'],
+           ['b3','손실회피 — 손실 종목에 매달려 판단이 흐려졌다'],['b4','군집 — 다들 사니까'],
            ['b5','앵커링 — 내 매수가가 기준이 됐다']].map(([k,t])=>
           `<label class="${ST.biases[k]?'on':''}"><input type="checkbox" data-bias="${k}" ${ST.biases[k]?'checked':''}>${t}</label>`).join('')}
       </div>

@@ -94,7 +94,7 @@ function render(rec){
   if(g.note)h+='<div class="notewarn">'+esc(g.note)+'</div>';
   h+='</div>';
   h+='<div class="card"><h2>단기 — 1개월 이내</h2><div class="hz">수급 · 모멘텀 · 돌파 셋업 (모멘텀40 + 수급30 + 셋업30)</div>';
-  h+=table(rec.short,[{t:"총점",k:"score",num:1,m:1},{t:"피벗가",k:"pivot",num:1,m:1},{t:"2N 손절",k:"stop",num:1,m:1},{t:"근거",k:"basis",cls:"basis"},{t:"리스크",k:"risk",cls:"risk"}],multi)+'</div>';
+  h+=table(rec.short,[{t:"총점",k:"score",num:1,m:1},{t:"피벗가",k:"pivot",num:1,m:1},{t:"2N 기준선",k:"stop",num:1,m:1},{t:"근거",k:"basis",cls:"basis"},{t:"리스크",k:"risk",cls:"risk"}],multi)+'</div>';
   h+='<div class="card"><h2>중기 — 1개월 ~ 1년</h2><div class="hz">실적 모멘텀 · 주도주 (CANSLIM 총점 + 포렌식 간이 3축)</div>';
   h+=table(rec.mid,[{t:"CANSLIM",k:"score",num:1,m:1},{t:"실적발표",k:"earnings_date",m:1},{t:"근거",k:"basis",cls:"basis"},{t:"리스크",k:"risk",cls:"risk"}],multi)+'</div>';
   h+='<div class="card"><h2>장기 — 1년 이상</h2><div class="hz">펀더멘털 · 밸류에이션 · 주주환원 (100점 + 포렌식 전 6축 통과)</div>';

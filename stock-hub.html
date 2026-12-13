@@ -449,7 +449,7 @@ async function loadThesis(code){
     if(st.idea)h+=`<div class="th-idea">${st.idea}</div>`;
     h+=`<div class="th-nums">`;
     if(st.target)h+=`<span>목표가 <b class="mono">${fmt(st.target)}원</b></span>`;
-    if(st.stop)h+=`<span>손절가 <b class="mono">${fmt(st.stop)}원</b></span>`;
+    if(st.stop)h+=`<span>리스크 기준선(참고) <b class="mono">${fmt(st.stop)}원</b></span>`;
     if(st.entry_price)h+=`<span>진입가 <b class="mono">${fmt(st.entry_price)}원</b></span>`;
     h+=`</div>`;
     if(st.assumptions&&st.assumptions.length){

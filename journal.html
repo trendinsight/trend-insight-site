@@ -109,7 +109,7 @@ footer{margin-top:26px;font-size:10.5px;color:var(--tx3);text-align:center;paddi
     <span class="chip"><a href="gauge.html">온도계</a></span>
     <span class="chip"><a href="cockpit.html">콕핏</a></span>
     <span class="chip"><a href="risk.html">리스크</a></span>
-    <span class="chip"><a href="stoploss.html">손절 레이더</a></span>
+    <span class="chip"><a href="stoploss.html">매도 판정</a></span>
   </div>
 </div></header>
 
@@ -142,7 +142,7 @@ footer{margin-top:26px;font-size:10.5px;color:var(--tx3);text-align:center;paddi
         <div class="f"><label>수량 (주)</label><input id="b-qty" type="number" inputmode="numeric"></div>
       </div>
       <div class="row2">
-        <div class="f"><label>손절가 (원) *</label><input id="b-stop" type="number" inputmode="decimal"></div>
+        <div class="f"><label>리스크 기준선 (원) — 사이징·R 계산용, 매도 기준 아님</label><input id="b-stop" type="number" inputmode="decimal"></div>
         <div class="f"><label>목표가 (원)</label><input id="b-target" type="number" inputmode="decimal"></div>
       </div>
       <div class="f"><label>투자 논거 한 줄 * <span style="color:var(--tx3)">— 이게 깨지면 판다</span></label>
@@ -178,7 +178,7 @@ footer{margin-top:26px;font-size:10.5px;color:var(--tx3);text-align:center;paddi
   <section id="tab-lesson" style="display:none">
     <div class="card">
       <div class="f"><label>새 교훈 — "다음부터 X 상황에서는 Y한다" 형태로</label>
-        <textarea id="l-text" rows="2" placeholder="예: 다음부터 손절선 -3% 이내 접근 시 물타기 대신 절반 축소한다"></textarea></div>
+        <textarea id="l-text" rows="2" placeholder="예: 수익 +20% 구간에서 50일선 붕괴 시 절반 이익 실현한다"></textarea></div>
       <button class="btn btn-sm" id="l-add">교훈 추가</button>
     </div>
     <div class="card" id="lessonlist"></div>
@@ -307,11 +307,11 @@ function renderCalc(){
   if(!ST)return;const c=calcState();const R=ST.rules||{};
   $("#b-calc").innerHTML=`
     <div class="calcline"><span>포지션 금액</span><b>${won(c.posAmt)}원</b></div>
-    <div class="calcline"><span>손절폭</span><b class="${c.stopPct!=null&&c.stopPct<-(R.stop_loss_pct||25)?"neg":""}">${c.stopPct==null?"—":fx(c.stopPct,1)+"%"} ${c.stopPct!=null&&c.stopPct<-(R.stop_loss_pct||25)?"(규정 -"+R.stop_loss_pct+"% 초과!)":""}</b></div>
-    <div class="calcline"><span>1R 리스크 금액 (진입−손절)×수량</span><b>${won(c.risk1)}원</b></div>
-    <div class="calcline"><span>손익비 (목표까지 ÷ 손절까지)</span><b class="${c.rr!=null?(c.rr>=1.5?"pos":"neg"):""}">${c.rr==null?"—":fx(c.rr,2)}</b></div>`;
+    <div class="calcline"><span>기준선 폭(참고)</span><b>${c.stopPct==null?"—":fx(c.stopPct,1)+"%"}</b></div>
+    <div class="calcline"><span>1R 리스크 금액 (진입−기준선)×수량</span><b>${won(c.risk1)}원</b></div>
+    <div class="calcline"><span>손익비 (목표까지 ÷ 기준선까지)</span><b class="${c.rr!=null?(c.rr>=1.5?"pos":"neg"):""}">${c.rr==null?"—":fx(c.rr,2)}</b></div>`;
   const items=[
-    ["손절가 설정",!!c.sp],
+    ["목표가 설정",!!c.tp],
     ["논거 작성",c.th.length>=5],
     ["손익비 ≥ 1.5",c.rr!=null&&c.rr>=1.5]
   ];
@@ -323,7 +323,6 @@ $("#b-save").onclick=async()=>{
   const c=calcState();
   if(!SEL){toast("종목을 검색해 선택하세요");return;}
   if(!c.ep){toast("진입가를 입력하세요");return;}
-  if(!c.sp&&!confirm("손절가 미설정 — 규정 위반입니다. 그래도 저장할까요?"))return;
   if(!c.th&&!confirm("논거가 비어 있습니다. 그래도 저장할까요?"))return;
   $("#b-save").disabled=true;
   try{
@@ -345,8 +344,8 @@ function renderOpen(){
     const pnl=cur&&t.entry_price?(cur/t.entry_price-1)*100:null;
     const curR=cur&&t.entry_price&&t.stop_price&&t.entry_price>t.stop_price?(cur-t.entry_price)/(t.entry_price-t.stop_price):null;
     let alert="";
-    if(cur&&t.stop_price&&cur<=t.stop_price)alert='<span class="badge b-crit">🚨 손절선 이탈 — 규정 집행</span>';
-    else if(cur&&t.target_price&&cur>=t.target_price)alert='<span class="badge b-ok">🎯 목표가 도달 — 익절/트레일링 검토</span>';
+    if(cur&&t.stop_price&&cur<=t.stop_price)alert='<span class="badge">ℹ️ 기준선 아래 — 참고(손절하지 않음)</span>';
+    else if(cur&&t.target_price&&cur>=t.target_price)alert='<span class="badge b-ok">🎯 목표가 도달 — 이익 실현 검토</span>';
     let bar="";
     if(t.stop_price&&t.target_price&&cur){
       const lo=Math.min(t.stop_price,cur),hi=Math.max(t.target_price,cur),span=hi-lo||1;
@@ -356,7 +355,7 @@ function renderOpen(){
         <div class="mk" style="left:${pos(t.stop_price)}%;background:var(--crit)"></div>
         <div class="mk" style="left:${pos(t.entry_price)}%;background:var(--tx2)"></div>
         <div class="mk" style="left:${pos(t.target_price)}%;background:var(--ok)"></div>
-      </div><div class="plabels"><span>손절 ${won(t.stop_price)}</span><span>진입 ${won(t.entry_price)}</span><span>목표 ${won(t.target_price)}</span></div>`;
+      </div><div class="plabels"><span>기준선 ${won(t.stop_price)}</span><span>진입 ${won(t.entry_price)}</span><span>목표 ${won(t.target_price)}</span></div>`;
     }
     return `<div class="card" data-id="${t.id}">
       <div class="trade-head"><span class="nm">${esc(t.name||t.code)}<span class="code">${t.code}</span></span>${alert}</div>
@@ -367,7 +366,7 @@ function renderOpen(){
       ${bar}
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-sm red" onclick="openClose(${t.id},${cur||"null"})">매도 기록</button>
-        <button class="btn btn-sm ghost" onclick="editPlan(${t.id})">손절/목표 수정</button>
+        <button class="btn btn-sm ghost" onclick="editPlan(${t.id})">기준선/목표 수정</button>
         <button class="btn btn-sm ghost" onclick="delTrade(${t.id})">삭제</button>
       </div>
       <div id="closeform-${t.id}"></div>
@@ -386,8 +385,8 @@ window.openClose=(id,cur)=>{
     <div class="row2">
       <div class="f"><label>청산가 (원)</label><input id="c-price" type="number" inputmode="decimal" value="${cur||""}"></div>
       <div class="f"><label>사유</label><select id="c-reason">
-        <option>목표가 도달</option><option>손절 집행</option><option>논거 훼손</option>
-        <option>시장 위험 축소</option><option>트레일링 스탑</option><option>기타</option></select></div>
+        <option>목표가 도달(이익 실현)</option><option>이익 보호 트레일링(이익 실현)</option><option>기업 중대 위험</option>
+        <option>현금 필요</option><option>기타</option></select></div>
     </div>
     <label style="font-size:11.5px;color:var(--tx2)">30초 복기 — 과정 평가 (탭해서 O/X)</label>
     <div class="tg3">${Object.entries(PROC).map(([k,n])=>`<div class="tg" id="tg-${k}" onclick="tgFlip('${k}')">${n}<span class="st">?</span></div>`).join("")}</div>
@@ -438,7 +437,7 @@ window.submitClose=async id=>{
 };
 window.editPlan=async id=>{
   const t=ST.open.find(x=>x.id===id);if(!t)return;
-  const sp=prompt("새 손절가 (트레일링 시 올려 잠그기)",t.stop_price||"");if(sp===null)return;
+  const sp=prompt("새 리스크 기준선 (참고용 — 수익 구간에서 이익 보호선으로 올려 잠글 때 사용)",t.stop_price||"");if(sp===null)return;
   const tp=prompt("새 목표가",t.target_price||"");if(tp===null)return;
   try{await post("review",{id,stop_price:+sp||null,target_price:+tp||null});toast("수정 완료");await load();}
   catch(e){toast("실패: "+e.message);}
@@ -512,7 +511,7 @@ window.delLesson=async id=>{
 };
 
 /* ── 원장 (trades 테이블 전체) ── */
-const LCOLS=[["id","ID"],["status","상태"],["name","종목"],["code","코드"],["entry_date","진입일"],["entry_price","진입가"],["qty","수량"],["stop_price","손절가"],["target_price","목표가"],["exit_date","청산일"],["exit_price","청산가"],["pnl_pct","손익%"],["r_multiple","R"],["quad","4분면"],["exit_reason","사유"],["thesis","논거"],["lesson","교훈"]];
+const LCOLS=[["id","ID"],["status","상태"],["name","종목"],["code","코드"],["entry_date","진입일"],["entry_price","진입가"],["qty","수량"],["stop_price","리스크 기준선"],["target_price","목표가"],["exit_date","청산일"],["exit_price","청산가"],["pnl_pct","손익%"],["r_multiple","R"],["quad","4분면"],["exit_reason","사유"],["thesis","논거"],["lesson","교훈"]];
 const ledgerRows=()=>[...ST.open,...ST.closed].sort((a,b)=>b.id-a.id);
 $("#ledger-toggle").onclick=()=>{
   const el=$("#ledger");

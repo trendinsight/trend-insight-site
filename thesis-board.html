@@ -102,7 +102,7 @@ details li{padding:2px 0}
 <header><a href="index.html">← Trend Insight</a></header>
 <div class="wrap">
   <h1>논거 보드 <span style="font-size:.9rem;color:var(--accent)">THESIS BOARD</span></h1>
-  <p class="sub">내가 등록한 종목의 투자 논거를 추적합니다. 핵심 가정의 유지(✅)/약화(⚠️)/훼손(❌) 상태, 목표가·손절가, entry-timer(VCP·다바스·터틀) 진입 판정을 한 화면에서 확인하세요. 훼손(BROKEN) 종목이 항상 맨 위에 옵니다.</p>
+  <p class="sub">내가 등록한 종목의 투자 논거를 추적합니다. 핵심 가정의 유지(✅)/약화(⚠️)/훼손(❌) 상태, 목표가·리스크 기준선(참고), entry-timer(VCP·다바스·터틀) 진입 판정을 한 화면에서 확인하세요. 훼손(BROKEN) 종목이 항상 맨 위에 옵니다.</p>
   <div class="chips">
     <span class="chip">갱신 <span id="updated">—</span></span>
     <span class="chip">❌ 훼손 <b class="b" id="cB">0</b></span>
@@ -119,7 +119,7 @@ details li{padding:2px 0}
     </div>
     <aside class="timer">
       <h2>진입 타이머 <span>ENTRY TIMER</span></h2>
-      <p class="tsub">VCP 피벗·다바스 박스·터틀 사이징(2N 손절) 기준 "지금이 살 자리인가" 판정. 돌파 전에 계획을 끝내고, 추격 매수는 등급으로 금지합니다.</p>
+      <p class="tsub">VCP 피벗·다바스 박스·터틀 사이징(2N 리스크 기준선) 기준 "지금이 살 자리인가" 판정. 돌파 전에 계획을 끝내고, 추격 매수는 등급으로 금지합니다.</p>
       <div id="timerlist"></div>
       <div class="tlegend">
         🟢 매수 신호(피벗 돌파+거래량 1.5배) · 🟡 돌파·거래량 부족 · 🔵 셋업 완료·피벗 대기 · 🔴 추격 금지(피벗 +5% 초과) · ⚪ 셋업 없음<br>
@@ -130,15 +130,16 @@ details li{padding:2px 0}
   <div class="note">
     <h3>판독 기준</h3>
     <b>논거 상태</b> — ✅ INTACT: 모든 핵심 가정 유지 · ⚠️ WEAKENED: 일부 가정 약화(신규 매수·불타기 중단, 확인 시점 앞당김) · ❌ BROKEN: 핵심 가정 훼손 또는 훼손 조건 발동(규정상 재검토 대상). 판정에 주가 손익은 반영하지 않습니다.<br>
-    <b>진입 판정(entry-timer)</b> — 🟢 매수 신호(피벗 돌파+거래량 1.5배) · 🟡 돌파·거래량 부족 · 🔵 셋업 완료·피벗 대기 · 🔴 추격 금지(피벗 +5% 초과) · ⚪ 셋업 없음. 미너비니 트렌드 템플릿 통과가 전제이며, 수량은 터틀 ATR(2N 손절) 기준 1유닛입니다.<br>
-    <b>기술적 매도 신호(stop-loss-screener)</b> — 🛑 즉시 손절 후보(50일선 붕괴·분산일·클라이맥스 탑 등 치명 신호) · ⚠️ 경고(감시) · ✅ 유지. 논거 판정과 별개의 기술적 관점으로, 두 신호가 겹치면 우선순위가 가장 높습니다.
+    <b>진입 판정(entry-timer)</b> — 🟢 매수 신호(피벗 돌파+거래량 1.5배) · 🟡 돌파·거래량 부족 · 🔵 셋업 완료·피벗 대기 · 🔴 추격 금지(피벗 +5% 초과) · ⚪ 셋업 없음. 미너비니 트렌드 템플릿 통과가 전제이며, 수량은 터틀 ATR(2N 리스크 기준선) 기준 1유닛입니다.<br>
+    <b>매도 판정(stop-loss-screener)</b> — 손절 규칙 매도는 하지 않습니다. 💰 이익 실현(수익 구간에서 50일선 붕괴·클라이맥스 탑 등) · ⚠️ 이익 보호 감시 · ✅ 보유. 손실 구간의 기술 신호는 참고로만 표시합니다. 매도 사유는 이익 실현·기업 중대 위험·현금 필요 세 가지뿐입니다.
     <h3>매도 프로토콜</h3>
     <table>
       <tr><th>상황</th><th>행동 규칙</th></tr>
-      <tr><td>❌ BROKEN</td><td>“왜 샀는가”가 사라짐 — 다음 거래일 안에 청산 여부 결정 (손익은 판단 근거에서 제외)</td></tr>
+      <tr><td>❌ BROKEN</td><td>“왜 샀는가”가 사라짐 — 추가 매수 중단. 수익 구간이면 이익 실현 검토, 파산·상장폐지 등 기업 중대 위험이면 매도. 손실 구간에서 논거 훼손만으로는 팔지 않는다</td></tr>
       <tr><td>⚠️ WEAKENED</td><td>신규 매수·피라미딩 중단, 비중 축소 검토</td></tr>
       <tr><td>🎯 목표가 도달</td><td>1/2 분할 익절 후 논거 재평가</td></tr>
-      <tr><td>🛑 손절가 터치 / 기술적 SELL</td><td>리스크 규정이 논거보다 우선 — 논거가 유효해도 손절. 기술 신호는 stop-loss-screener와 병행 점검</td></tr>
+      <tr><td>🚨 기업 중대 위험</td><td>감사의견 거절·관리종목·상장폐지 사유·회생/파산·부도 공시 확인 시 손익과 무관하게 매도</td></tr>
+      <tr><td>💰 이익 실현 신호 / 현금 필요</td><td>수익 구간의 기술적 SELL은 이익 실현(분할 우선). 현금이 필요하면 수익 종목부터 매도. 리스크 기준선(구 손절가) 하회는 참고만 — 손절하지 않는다</td></tr>
       <tr><td>✂️ 매도 체결 후</td><td>trade-journal로 복기 (계획 vs 실제, R배수, 규정·논거 준수) — 논거 파일은 CLOSED 처리되어 보드에서 내려감</td></tr>
     </table>
   </div>
@@ -161,7 +162,7 @@ function entryHTML(e){
   let d=[];
   if(e.pivot)d.push("피벗 <b>"+num(e.pivot)+"</b>"+(e.dist_to_pivot_pct!=null?" (현재가 대비 "+(e.dist_to_pivot_pct>0?"+":"")+e.dist_to_pivot_pct+"%)":""));
   if(e.close)d.push("현재가 "+num(e.close));
-  if(e.initial_stop)d.push("손절 <b>"+num(e.initial_stop)+"</b>"+(e.stop_pct?" (-"+e.stop_pct+"%)":""));
+  if(e.initial_stop)d.push("기준선 <b>"+num(e.initial_stop)+"</b>"+(e.stop_pct?" (-"+e.stop_pct+"%)":""));
   if(e.unit_shares)d.push("1유닛 <b>"+num(e.unit_shares)+"주</b> ≈ "+num(e.unit_cost)+"원");
   let py="";
   if(e.pyramids&&e.pyramids.length)py='<div class="detail">피라미딩: '+e.pyramids.map(p=>p.unit+"유닛 "+num(p.add_price)).join(" → ")+"</div>";
@@ -171,7 +172,7 @@ function entryHTML(e){
     +'<div class="detail">'+d.join(" · ")+"</div>"+py+notes+"</div>";
 }
 
-const TL={"SELL":"🛑 즉시 손절 후보","WATCH":"⚠️ 경고(감시)","HOLD":"✅ 기술적 유지"};
+const TL={"SELL":"💰 이익 실현 매도","SELL_PROFIT":"💰 이익 실현 매도","SELL_RISK":"🚨 매도(기업 중대 위험)","SELL_CASH":"💵 매도(현금 마련)","WATCH":"⚠️ 이익 보호 감시","HOLD":"✅ 보유"};
 function techHTML(t){
   if(!t||!t.verdict)return"";
   const sig=(t.signals||[]).map(x=>'<span class="sig">· '+esc(x)+"</span>").join("");
@@ -209,7 +210,7 @@ function card(s){
     +'<div class="prices">'
     +'<div><div class="lb">매수가</div><div class="vl">'+num(s.entry_price)+"</div></div>"
     +'<div><div class="lb">목표가 🎯</div><div class="vl t">'+num(s.target)+"</div></div>"
-    +'<div><div class="lb">손절가 🛑</div><div class="vl s">'+num(s.stop)+"</div></div>"
+    +'<div><div class="lb">리스크 기준선(참고)</div><div class="vl s">'+num(s.stop)+"</div></div>"
     +"</div>"
     +techHTML(s.tech)
     +next+breaks+sell+hist
@@ -232,7 +233,7 @@ function timerCard(s){
   if(e.pivot)d.push("피벗 <b>"+num(e.pivot)+"</b>"+(e.dist_to_pivot_pct!=null?" ("+(e.dist_to_pivot_pct>0?"+":"")+e.dist_to_pivot_pct+"%)":""));
   if(e.close)d.push("현재가 "+num(e.close));
   let d2=[];
-  if(e.initial_stop)d2.push("손절 <b>"+num(e.initial_stop)+"</b>"+(e.stop_pct?" (-"+e.stop_pct+"%)":""));
+  if(e.initial_stop)d2.push("기준선 <b>"+num(e.initial_stop)+"</b>"+(e.stop_pct?" (-"+e.stop_pct+"%)":""));
   if(e.unit_shares)d2.push("1유닛 <b>"+num(e.unit_shares)+"주</b> ≈ "+num(e.unit_cost)+"원");
   const py=(e.pyramids&&e.pyramids.length)?'<div class="detail">피라미딩: '+e.pyramids.map(x=>x.unit+"유닛 "+num(x.add_price)).join(" → ")+"</div>":"";
   const notes=(e.notes||[]).map(n=>'<div class="detail">· '+esc(n)+"</div>").join("");

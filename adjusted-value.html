@@ -263,7 +263,7 @@ function cardHTML(d){
     <div class="entry">
       <div class="kv"><div class="k">진입 판정 (entry-timer)</div><div class="v ev-${d.entry.verdict||''}">${d.entry.verdict||'—'}</div></div>
       <div class="kv"><div class="k">피벗 매수가</div><div class="v">${fmt(d.entry.pivot)}</div></div>
-      <div class="kv"><div class="k">손절가 (2N)</div><div class="v">${fmt(d.entry.stop)}</div></div>
+      <div class="kv"><div class="k">리스크 기준선 (2N·참고)</div><div class="v">${fmt(d.entry.stop)}</div></div>
       ${d.entry.unit_qty?`<div class="kv"><div class="k">1유닛 수량</div><div class="v">${fmt(d.entry.unit_qty)}주</div></div>`:''}
       ${d.entry.note?`<div class="note">${d.entry.note}</div>`:''}
     </div>`:'';

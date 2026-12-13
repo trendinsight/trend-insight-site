@@ -115,7 +115,7 @@
       <label>보유수량 (주)<input id="qty" type="number" inputmode="numeric"></label>
       <label>이 종목 총 투자예산 (원)<input id="bud" type="number" inputmode="numeric" value="20000000"></label>
       <label>분할 방식<select id="meth"></select></label>
-      <label>손절률 (평단 대비 %)<input id="stop" type="number" value="10"></label>
+      <label>리스크 기준선 (평단 대비 %, 참고·매도 기준 아님)<input id="stop" type="number" value="10"></label>
     </div>
     <div class="tog">
       <label><input type="checkbox" id="tSq" checked> 스퀴즈 필터(밴드폭 하위 10%면 매수 보류)</label>
@@ -209,8 +209,9 @@ function backtest(D,S,opt){
         else if(opt.bull&&!(c[i]>o[i])) sig="홀딩";
       }
     }
-    if(sh>0&&c[i]<=avg*(1-opt.stop)) sig="전액매도";
-    else if(opt.ch&&sh>0&&S.ch[i]!=null&&c[i]<S.ch[i]) sig="전액매도";
+    // 2026-12-13 매도 3사유 원칙: 손절선 매도 폐지. 매도·샹들리에는 수익 구간(종가 > 평단)에서만 = 이익 실현
+    if(opt.ch&&sh>0&&c[i]>avg&&S.ch[i]!=null&&c[i]<S.ch[i]) sig="전액매도";
+    else if((sig==="추가매도"||sig==="전액매도")&&sh>0&&c[i]<=avg) sig="홀딩";
     let bq=0,sq=0;
     if(sig==="추가매수"&&bc<NT&&k-lb>=BGAP){
       bq=Math.max(0,Math.min(Math.floor(B*W[bc]/(c[i]*(1+FB))),Math.floor(cash/(c[i]*(1+FB)))));
@@ -258,8 +259,9 @@ function judge(D,S,inp){
   const stopPx=avg>0?avg*(1-inp.stop):null;
   const base=ZONES[zi].act[tr];
   let fin=base, why="";
-  if(qty>0&&stopPx!=null&&P<=stopPx){fin="전액매도";why=`손절선(평단 −${(inp.stop*100).toFixed(0)}% = ${fmt(stopPx)}원) 이탈 — 규칙대로 전량 정리. 손절선은 '틀렸을 때 얼마나 잃을지'를 미리 정한 약속이다.`;}
-  else if(inp.ch&&qty>0&&P<ch){fin="전액매도";why=`샹들리에 스탑(${fmt(ch)}원) 이탈 — 22일 최고가에서 3×ATR 이상 밀렸다. 추세 추종 포지션 청산.`;}
+  const inProfit=qty>0&&avg>0&&P>avg;
+  if(inp.ch&&inProfit&&P<ch){fin="전액매도";why=`샹들리에(${fmt(ch)}원) 이탈 — 수익 구간이라 이익 실현으로 전량 정리.`;}
+  else if((base==="추가매도"||base==="전액매도")&&qty>0&&!inProfit){fin="홀딩";why=avg>0?`매도 구간이지만 손실 구간(평단 ${fmt(avg)}원 이하) — 손절하지 않는다. 매도는 이익 실현·기업 중대 위험·현금 필요일 때만. 추가 매수는 보류.`:"매도 구간이지만 평단 미입력 — 수익/손실을 알 수 없어 참고만.";}
   else if(base==="추가매수"){
     if(remain<=0){fin="홀딩";why="매수 구간이지만 이 종목 예산을 모두 썼다 — 비중 한도 지키며 홀딩.";}
     else if(inp.sq&&bwp<=SQTH){fin="홀딩";why=`스퀴즈(밴드폭이 최근 125일 중 하위 ${(bwp*100).toFixed(0)}%) — 변동성이 곧 커지지만 방향은 아직 모른다. 밴드 돌파 방향 확인 전 매수 보류.`;}
@@ -282,7 +284,7 @@ function judge(D,S,inp){
 function explain(tr,zi){
   const z=ZONES[zi].name, t=TRENDS[tr];
   const T={
-   "0":["상승추세에서 밴드 아래로 밀렸다 — 과매도 눌림. 손절선 위라면 분할 추가매수 자리.","상승추세의 하단권 — 눌림 매수 자리.","상승추세의 중심선 아래 눌림 — 추가매수 자리.","상승추세가 20일선까지 눌렸다 — 1차 추가매수 자리.","상승추세 중상단 — 보유 유지, 추격매수 금지.","상승추세 상단권 — 홀딩. 한국은 모멘텀 시장이라 상단은 '과열'이 아니라 '힘'이다.","상승추세에서 상단 돌파 = 밴드 타기. 팔지 말고 중심선 이탈·손절선으로만 청산."],
+   "0":["상승추세에서 밴드 아래로 밀렸다 — 과매도 눌림. 기업 위험이 없다면 분할 추가매수 자리.","상승추세의 하단권 — 눌림 매수 자리.","상승추세의 중심선 아래 눌림 — 추가매수 자리.","상승추세가 20일선까지 눌렸다 — 1차 추가매수 자리.","상승추세 중상단 — 보유 유지, 추격매수 금지.","상승추세 상단권 — 홀딩. 한국은 모멘텀 시장이라 상단은 '과열'이 아니라 '힘'이다.","상승추세에서 상단 돌파 = 밴드 타기. 팔지 말고 중심선 이탈·손절선으로만 청산."],
    "1":["횡보장 하단 이탈 — 박스 하단 과매도. 분할 추가매수(RSI 30 근처면 신뢰도↑).","횡보장 하단권 — 박스 하단, 분할 추가매수.","횡보장 중하단 — 1차 추가매수.","횡보장 중심선 — 방향이 없다. 홀딩.","횡보장 중상단 — 홀딩.","횡보장 상단권 — 박스 상단, 일부 차익(1/3).","횡보장 상단 돌파 — 박스 상단 초과, 일부 차익. 다만 60일선 위로 추세 전환되면 홀딩으로 바뀐다."],
    "2":["하락추세에서 하단 이탈 — 밴드를 타고 내려가는 중(추세 붕괴). 물타기 금지, 전액 정리.","하락추세 하단권 — 떨어지는 칼. 사지 않고 버틴다.","하락추세 중하단 — 매수 금지, 홀딩.","하락추세 중심선 — 저항 확인 구간, 홀딩.","하락추세에서 중심선 위로 반등 — 비중 줄일 기회(1/3).","하락추세 상단권 반등 — 추가매도.","하락추세 상단 돌파 — 반등 매도 자리, 단 60일선 회복이면 추세 전환 점검."]
   };
@@ -317,7 +319,7 @@ function render(){
     <div><div class="k">상단 / 중심 / 하단</div><div class="v" style="font-size:13.5px">${fmt(J.up)} / ${fmt(J.ma)} / ${fmt(J.dn)}</div><div class="s">밴드폭 ${(J.bw*100).toFixed(1)}%</div></div>
     <div><div class="k">밴드폭 125일 백분위</div><div class="v">${(J.bwp*100).toFixed(0)}%</div><div class="s">${J.bwp<=CFG.SQTH?"스퀴즈 — 방향 대기":J.bwp>=.9?"확장 극단 — 추세 피로":"보통"}</div></div>
     <div><div class="k">RSI14 (확인 지표)</div><div class="v">${J.rsi.toFixed(1)}</div><div class="s">${J.rsi<30?"과매도":J.rsi>70?"과매수":"중립"}</div></div>
-    <div><div class="k">손절가 / 샹들리에</div><div class="v" style="font-size:13.5px">${J.stopPx?fmt(J.stopPx):"–"} / ${fmt(J.ch)}</div><div class="s">샹들리에 ${inp.ch?"사용":"참고용"}</div></div>
+    <div><div class="k">리스크 기준선(참고) / 샹들리에</div><div class="v" style="font-size:13.5px">${J.stopPx?fmt(J.stopPx):"–"} / ${fmt(J.ch)}</div><div class="s">샹들리에 ${inp.ch?"사용(수익 구간만)":"참고용"}</div></div>
     <div><div class="k">투입 / 잔여 예산</div><div class="v" style="font-size:13.5px">${fmt(J.invested)} / ${fmt(J.remain)}</div><div class="s">예산의 ${inp.bud?((J.invested/inp.bud)*100).toFixed(0):0}% 투입</div></div>
    </div>
    ${mktLine(J)}
@@ -378,7 +380,7 @@ function planCard(J,inp){
   return `<div class="card"><h2>⑤ 분할매수 · 분할매도 계획 (볼린저 가격대)</h2>
    <div class="meta">분할 방식 <b>${inp.meth}</b> · 예산 ${fmt(inp.bud)}원. '집행(추정)'은 현재 투입금(평단×수량)으로 이미 채운 차수. 가격대는 오늘 밴드 기준이라 매일 조금씩 움직인다 — 지정가는 매일 아침 갱신.</div>
    <div class="tw"><table><tr><th>차수</th><th>가격 기준</th><th>%B</th><th>목표가</th><th>비중</th><th>금액</th><th>상태</th><th>수량</th><th>누적 보유</th><th>누적 평단</th><th>현재가 대비</th></tr>${rows}</table></div>
-   <div class="meta" style="margin-top:12px">분할매도 — ${J.tr===0?"<b>지금은 상승추세라 보류</b>. 중심선 이탈 또는 손절선으로만 청산.":"횡보·하락추세에서 상단 쪽 반등 시 1/3씩."}</div>
+   <div class="meta" style="margin-top:12px">분할매도 — ${J.tr===0?"<b>지금은 상승추세라 보류</b>. 수익 구간의 중심선 이탈(이익 실현)로만 청산.":"횡보·하락추세에서 상단 쪽 반등 시 1/3씩 — 수익 구간일 때만."}</div>
    <div class="tw"><table><tr><th>차수</th><th>가격 기준</th><th>%B</th><th>목표가</th><th>매도 수량</th><th>평단 대비</th><th>현재가 대비</th><th>상태</th></tr>${srows}</table></div></div>`;
 }
 function scenarioCard(J,inp){
@@ -388,10 +390,11 @@ function scenarioCard(J,inp){
     const pb=sd===0?.5:(p-(ma-K*sd))/(2*K*sd), m60=(J.m60Sum+p)/M;
     const tr=(p>m60&&ma>J.malag)?0:((p<m60&&ma<J.malag)?2:1), zi=zoneIdx(pb);
     let a=ZONES[zi].act[tr];
-    if(J.qty>0&&J.stopPx&&p<=J.stopPx)a="전액매도"; else if(inp.ch&&J.qty>0&&p<J.ch)a="전액매도";
+    const pf=J.qty>0&&J.avg>0&&p>J.avg;
+    if(inp.ch&&pf&&p<J.ch)a="전액매도"; else if((a==="추가매도"||a==="전액매도")&&J.qty>0&&!pf)a="홀딩";
     rows+=`<tr${st===0?' class="hl"':""}><td>${st===0?"현재":pct(st,1)}</td><td>${fmt(p)}</td><td>${pb.toFixed(2)}</td><td>${ZONES[zi].name}</td><td>${TRENDS[tr]}</td><td>${tag(a)}</td><td>${J.avg?pct(p/J.avg-1):"–"}</td></tr>`;
   });
-  return `<div class="card"><h2>⑥ 가격 시나리오 — 다음 봉이 이 가격이면?</h2><div class="meta">±15%를 2.5% 간격으로 다시 계산(밴드·추세가 가격에 따라 함께 움직이는 것까지 반영). 손절·샹들리에는 반영, 스퀴즈·양봉 필터는 제외. 미리 지정가·감시주문을 걸어둘 때 쓴다.</div><div class="tw"><table><tr><th>등락</th><th>가격</th><th>%B</th><th>구간</th><th>추세</th><th>판정</th><th>평단 대비</th></tr>${rows}</table></div></div>`;
+  return `<div class="card"><h2>⑥ 가격 시나리오 — 다음 봉이 이 가격이면?</h2><div class="meta">±15%를 2.5% 간격으로 다시 계산(밴드·추세가 가격에 따라 함께 움직이는 것까지 반영). 손실 구간 매도 금지(3사유 원칙)·샹들리에(수익 구간만)는 반영, 스퀴즈·양봉 필터는 제외. 미리 지정가·감시주문을 걸어둘 때 쓴다.</div><div class="tw"><table><tr><th>등락</th><th>가격</th><th>%B</th><th>구간</th><th>추세</th><th>판정</th><th>평단 대비</th></tr>${rows}</table></div></div>`;
 }
 function chartCard(J,BT){
   const n=D.close.length, s=Math.max(0,n-140), W=1000,H=330,pl=8,pr=62,pt=10,pb=24;
@@ -517,7 +520,7 @@ function fcPaint(){
   const sg=v=>(v>0?"+":"")+v;
   const o=FC[other]; const agree=o&&!o.error?`<span style="color:var(--sub)">· ${other==="day"?"일봉":"주봉"}: ${o.state.zone}·${o.state.trend}·${o.regime.name}</span>`:"";
   const lvRows=H[0].levels.map((x,j)=>`<tr${x.side==="위"?"":' style="background:#121722"'}><td>${x.name}</td><td>${fmt(x.price)}</td><td>${sg(x.dist)}%</td>${H.map(h=>`<td style="${heat(h.levels[j].p)}"><b>${h.levels[j].p}%</b></td>`).join("")}</tr>`).join("");
-  const stopRow=H[0].stop?`<tr><td><b class="u">손절가</b> (평단 −${Math.round((+$("stop").value||10))}%)</td><td>${fmt(H[0].stop.price)}</td><td>${sg(Math.round((H[0].stop.price/f.price-1)*1000)/10)}%</td>${H.map(h=>`<td style="${heat(h.stop.p)}"><b>${h.stop.p}%</b></td>`).join("")}</tr>`:"";
+  const stopRow=H[0].stop?`<tr><td><b class="u">리스크 기준선(참고)</b> (평단 −${Math.round((+$("stop").value||10))}%)</td><td>${fmt(H[0].stop.price)}</td><td>${sg(Math.round((H[0].stop.price/f.price-1)*1000)/10)}%</td>${H.map(h=>`<td style="${heat(h.stop.p)}"><b>${h.stop.p}%</b></td>`).join("")}</tr>`:"";
   el.innerHTML=`<div class="card"><h2>🔮 1~3주 예측 — 같은 상태였던 과거 ${fmt(f.meta.samples)}건 기준</h2>
    <div class="meta">코스피200+코스닥150 ${f.meta.stocks}종목 ${f.meta.period[0].slice(0,4)}~${f.meta.period[1].slice(0,4)} ${f.tf==="day"?"일봉":"주봉"}에서 지금과 같은 <b>%B 구간 × 추세 × 밴드폭 × %B 기울기</b>였던 시점 이후를 집계했다(동일 상태 ${fmt(s.n)}건).
    <b>방향(오를지 내릴지)은 표본외 검증에서 거의 맞히지 못했다</b> — 그래서 이 카드의 본체는 방향이 아니라 <b>가격대 도달 확률</b>과 <b>예상 범위</b>다(둘 다 보정 확인).</div>
@@ -535,11 +538,11 @@ function fcPaint(){
       <td style="font-size:12px">${fmt(h.band.up)} / ${fmt(h.band.mid)} / ${fmt(h.band.dn)}</td></tr>`).join("")}
    </table></div>
    <h2 style="margin-top:16px">가격대별 도달 확률 — 분할 계획(⑤)의 지정가가 기간 안에 체결될 가능성</h2>
-   <div class="meta">오늘 밴드 기준 가격. 짙을수록 높다. 아래쪽(어두운 행)은 저가가, 위쪽은 고가가 그 가격에 한 번이라도 닿을 확률. 모든 가격(손절가 포함)은 '변동성 단위로 몇 칸 떨어져 있나 × 위/아래 × 추세'가 같았던 과거 표본으로 계산.</div>
+   <div class="meta">오늘 밴드 기준 가격. 짙을수록 높다. 아래쪽(어두운 행)은 저가가, 위쪽은 고가가 그 가격에 한 번이라도 닿을 확률. 모든 가격(리스크 기준선 포함)은 '변동성 단위로 몇 칸 떨어져 있나 × 위/아래 × 추세'가 같았던 과거 표본으로 계산.</div>
    <div class="tw"><table><tr><th>가격대</th><th>가격</th><th>현재가 대비</th>${H.map(h=>`<th>${h.weeks}주 내</th>`).join("")}</tr>${lvRows}${stopRow}</table></div>
    <div class="box" style="font-size:12.5px;line-height:1.7"><b>쓰는 법</b> — ① 추가매수 판정인데 아래 가격대 도달 확률이 높으면(예: 2주 내 60%↑) 시장가 대신 그 가격에 지정가를 건다.
     ② 도달 확률이 낮은 가격대(20%↓)에 물량을 몰아두면 체결이 안 된 채 기회를 놓친다 — 배분을 위쪽으로 옮긴다.
-    ③ 손절가 도달 확률이 높으면(2주 내 50%↑) 손절률을 미리 정하고 감시주문을 건다. ④ 상승 확률 칸은 참고만 — '우위 없음'이 기본값이다.</div>
+    ③ 리스크 기준선 도달 확률이 높아도 손절하지 않는다 — 추가 매수 간격을 넓히고 기업 위험 공시를 점검한다. ④ 상승 확률 칸은 참고만 — '우위 없음'이 기본값이다.</div>
   </div>`;
   fcTabs();
 }
@@ -567,7 +570,7 @@ function renderMine(){
     L.map(r=>`<tr style="cursor:pointer" data-c="${r.code}"><td>${r.name}</td><td>${tag(r.verdict)}</td><td>${r.prev?tag(r.prev):"–"}</td><td>${fmt(r.price)}</td><td>${r.pb}</td>
       <td style="text-align:left">${r.zone} · ${r.trend}</td><td style="color:${(r.pl||0)>=0?"var(--up)":"var(--dn)"}">${r.pl!=null?(r.pl>0?"+":"")+r.pl+"%":"–"}</td>
       <td>${r.verdict==="추가매수"?`${r.nextT}차 ${fmt(r.exQ)}주`:(r.verdict==="추가매도"||r.verdict==="전액매도")?`${fmt(r.exQ)}주 매도`:"–"}</td>
-      <td style="text-align:left;font-size:11.5px;color:var(--sub)">${r.fc?[r.fc.below?`↓${r.fc.below.n} ${r.fc.below.p}%`:"",r.fc.above?`↑${r.fc.above.n} ${r.fc.above.p}%`:"",r.fc.stop&&r.fc.stop.p>=30?`<b class="u">손절 ${r.fc.stop.p}%</b>`:"",`${r.fc.p10}~+${r.fc.p90}%`].filter(Boolean).join(" · "):"–"}</td></tr>`).join("");
+      <td style="text-align:left;font-size:11.5px;color:var(--sub)">${r.fc?[r.fc.below?`↓${r.fc.below.n} ${r.fc.below.p}%`:"",r.fc.above?`↑${r.fc.above.n} ${r.fc.above.p}%`:"",r.fc.stop&&r.fc.stop.p>=30?`<b class="u">기준선 ${r.fc.stop.p}%</b>`:"",`${r.fc.p10}~+${r.fc.p90}%`].filter(Boolean).join(" · "):"–"}</td></tr>`).join("");
   $("mytbl").querySelectorAll("tr[data-c]").forEach(el=>el.onclick=()=>{
     const r=MY.results.find(x=>x.code===el.dataset.c);
     store.set("bbs:"+r.code,{avg:r.avg,qty:r.qty,bud:Math.round(r.qty*r.avg/0.6),meth:"3분할 30/30/40",stop:(MY.settings&&MY.settings.stop)||0.1});
@@ -592,8 +595,8 @@ const DOC=`
 <tr><td>횡보</td><td>나머지</td><td>밴드 = 박스. 하단 매수 · 상단 일부 매도의 평균회귀 전략</td></tr>
 <tr><td>하락추세</td><td>현재가 &lt; 60일선, 그리고 20일선 &lt; 5일 전 20일선</td><td>하단은 떨어지는 칼(매수 금지), 중심선 위 반등은 비중 축소, 하단 이탈은 전액 정리</td></tr></table>
 <h3>3. 판정 순서 — 우선순위가 높은 것부터</h3>
-<ol><li><b>손절선</b>(평단 −10%, 조정 가능) 이탈 → 무조건 전액매도. 다른 어떤 신호보다 먼저다.</li>
-<li>(선택) <b>샹들리에 스탑</b> — 22일 최고가 − 3×ATR(하루 평균 변동폭) 이탈 → 전액매도. 볼린저가 권한 추세 추종 청산법이지만 아래 백테스트처럼 2025~26 고변동 장에서는 너무 자주 털려 기본값은 꺼 두었다.</li>
+<ol><li><b>매도 3사유 원칙(2026-12-13)</b> — 손절선은 없다. 매도(추가매도·전액매도)는 <b>수익 구간(현재가 &gt; 평단)</b>일 때만 이익 실현으로 집행하고, 손실 구간에서 매도 칸이 나오면 '홀딩(추가 매수 보류)'으로 바꾼다. 기업 중대 위험(파산·상장폐지 등)·현금 필요는 매도 판정 페이지에서 따로 판단한다.</li>
+<li>(선택) <b>샹들리에</b> — 22일 최고가 − 3×ATR(하루 평균 변동폭) 이탈 → 수익 구간일 때만 전액매도(이익 실현). 볼린저가 권한 추세 추종 청산법이지만 아래 백테스트처럼 2025~26 고변동 장에서는 너무 자주 털려 기본값은 꺼 두었다.</li>
 <li><b>행동 매트릭스</b> — %B 7구간 × 추세 3종 = 21칸에서 기본 행동을 꺼낸다.</li>
 <li>매수일 때 <b>확인 필터</b>: 예산 소진 / 스퀴즈(밴드폭이 125일 중 하위 10% — 곧 크게 움직이지만 방향은 모름) / 음봉이면 '홀딩'으로 내린다. 볼린저 규칙상 매수 셋업은 양봉으로 확인한다.</li>
 <li>매도 신호인데 보유가 없으면 '홀딩(관망)' — 그 자리에서 신규 매수는 하지 않는다.</li></ol>
@@ -605,7 +608,7 @@ const DOC=`
 <tr><td>하방가중 20/30/50</td><td>20·30·50%</td><td>횡보 박스 하단을 노릴 때 — 쌀수록 많이, 평단을 가장 크게 낮춤</td></tr>
 <tr><td>균등 4분할</td><td>25%×4</td><td>변동성 큰 코스닥·테마주 — 하단 −1σ까지 여력 남김</td></tr>
 <tr><td>상방가중 50/30/20</td><td>50·30·20%</td><td>확신 높은 주도주 첫 눌림 — 못 살 위험을 줄임</td></tr></table>
-<p>분할매도는 횡보·하락추세에서만 <b>상단권(%B 0.8) → 상단 밴드 → 상단+1σ</b>에서 1/3씩. 상승추세에서는 보류하고 중심선 이탈·손절선으로만 정리한다.</p>
+<p>분할매도는 횡보·하락추세에서만 <b>상단권(%B 0.8) → 상단 밴드 → 상단+1σ</b>에서 1/3씩. 상승추세에서는 보류한다. 모든 매도는 수익 구간일 때만 — 손실 구간에서는 팔지 않는다.</p>
 <h3>5. 시장 온도계와 같이 읽기</h3>
 <p>판정 카드 아래 줄은 <a href="bb-gauge.html" style="color:#7fb0ff">볼린저밴드 온도계</a>의 오늘 시장 국면이다.
 종목은 매수 자리여도 시장이 <b>④ 조용한 소멸</b>이면 1차 비중을 절반으로, 시장이 <b>PANIC(A) 공포 매수 구간</b>이면 종목·시장 신호가 같은 방향이라 계획대로 집행한다.
@@ -617,8 +620,8 @@ const DOC=`
 <table><tr><th>예측 항목</th><th>표본외 결과</th><th>그래서</th></tr>
 <tr><td>상승 확률 (1·2·3주)</td><td>Brier skill ≈ 0.000 (평소 상승 비율 49%를 그대로 쓰는 것과 차이 없음). 예측 46~53% 구간이 실제로는 모두 48~50%</td><td><b>방향 판단에 쓰지 않는다.</b> 기본값 '우위 없음'</td></tr>
 <tr><td>예외: 하단 이탈(%B&lt;0) 후 5거래일</td><td>세 추세 모두 앞·뒤 기간 둘 다 상승 비율이 평소보다 +3.5~+5.3%p 높음</td><td>일봉 1주에만 '단기 반등 우위' 표시. 우위는 작다(동전 던지기 54:46 수준)</td></tr>
-<tr><td>가격대 도달 확률 (분할가 7개 + 손절가)</td><td>Brier skill 일봉 +0.30~+0.36 · 주봉 +0.41~+0.44. 밴드가 아주 넓은 종목은 3~5%p 과대, 아주 좁은 종목은 과소</td><td><b>이 카드의 본체.</b> 지정가 배치·분할 비중 조정에 쓴다</td></tr>
-<tr><td>P10~P90 예상 범위</td><td>실제가 범위 안에 든 비율 78~80% (목표 80%) — 종목 변동성으로 표준화해서 맞췄다</td><td>손절률·지정가 간격을 정할 때 쓴다</td></tr>
+<tr><td>가격대 도달 확률 (분할가 7개 + 리스크 기준선)</td><td>Brier skill 일봉 +0.30~+0.36 · 주봉 +0.41~+0.44. 밴드가 아주 넓은 종목은 3~5%p 과대, 아주 좁은 종목은 과소</td><td><b>이 카드의 본체.</b> 지정가 배치·분할 비중 조정에 쓴다</td></tr>
+<tr><td>P10~P90 예상 범위</td><td>실제가 범위 안에 든 비율 78~80% (목표 80%) — 종목 변동성으로 표준화해서 맞췄다</td><td>지정가 간격을 정할 때 쓴다</td></tr>
 <tr><td>국면(밴드 타기·W/M·스퀴즈·평균회귀)</td><td>방향 우위 없음. 단 밴드 타기·스퀴즈는 범위가 평소보다 5~13% 넓다</td><td>해석·범위 보조용</td></tr></table>
 <div class="box warn">⚠️ 현재 구성종목으로 과거를 본 것이라 <b>생존 편향</b>이 있다(상장폐지·탈락 종목 제외). 강세장(2023~2026)이 검증 기간이라 하락장 성능은 따로 확인되지 않았다. 투자 권유가 아니다.</div>
 <h2>🧪 백테스트로 확인한 것 (2025-05 ~ 2026-10, 대형·주도주 10종목)</h2>

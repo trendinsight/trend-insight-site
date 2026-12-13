@@ -108,7 +108,7 @@ function card(sym,d){
     vHtml=`<span class="verdict ${v[0]}">${v[1]}</span>`;
     eRows=`<tr><td>패턴 / 피벗</td><td colspan="2">${e.pattern||"—"}${e.pivot?" · "+num(e.pivot)+"원":""}</td></tr>`
       +(e.pivot?`<tr><td>피벗까지</td><td colspan="2">${e.dist_to_pivot_pct>0?"+":""}${e.dist_to_pivot_pct}%</td></tr>`:"")
-      +(e.stop?`<tr><td>손절가 (2N)</td><td colspan="2">${num(e.stop)}원</td></tr>`:"")
+      +(e.stop?`<tr><td>리스크 기준선 (2N·참고)</td><td colspan="2">${num(e.stop)}원</td></tr>`:"")
       +`<tr><td>트렌드 템플릿</td><td colspan="2">${e.tt_passed}/${e.tt_total}</td></tr>`;
   }
   const kimchi=d.kimchi_pct!=null?`<tr><td>김치프리미엄</td><td colspan="2">${d.kimchi_pct>0?"+":""}${d.kimchi_pct}%</td></tr>`:"";

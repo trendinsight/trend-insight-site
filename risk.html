@@ -107,30 +107,30 @@ footer{margin-top:36px;border-top:1px solid var(--line);padding:18px 0;font-size
         <input id="q" placeholder="예: 삼성전자 또는 005930" autocomplete="off">
         <div class="dd" id="dd"></div></div>
       <div class="f"><label>매수가 (원) — 실시간 시세 자동 입력</label><input id="price" inputmode="numeric"></div>
-      <div class="f"><label>손절가 (원) — 기본: 매수가 −25% (§2.1)</label><input id="stop" inputmode="numeric"></div>
+      <div class="f"><label>리스크 기준선 (원) — 사이징용·매도 기준 아님 (기본: 매수가 −25%)</label><input id="stop" inputmode="numeric"></div>
       <div class="f"><label>매수 예정 금액 (원) — 비우면 규정상 최대치로 계산</label><input id="amt" inputmode="numeric" placeholder="예: 10000000"></div>
       <button id="calcBtn">사전점검 실행</button>
     </div>
     <div><div class="res" id="calcRes">
       종목을 선택하고 사전점검을 실행하세요.<br><br>
-      <span class="note">손절 없는 매수는 사이징이 불가능합니다 — 손절가를 먼저 정하는 것이 규정의 출발점입니다.</span>
+      <span class="note">리스크 기준선은 "몇 주 살지" 계산에만 씁니다. 가격이 이 선 아래로 내려가도 손절하지 않습니다 — 매도 사유는 이익 실현·기업 중대 위험·현금 필요 세 가지뿐입니다.</span>
     </div></div>
   </div></div>
 
   <h2>집중도 — 상위 종목 <span class="sub">한도 §1.1: 종목당 최대 <span id="limTxt"></span>% (총자산 기준)</span></h2>
   <div class="card scroll"><table id="topTbl">
-    <thead><tr><th>종목</th><th>평가금액</th><th>비중</th><th>한도소진</th><th>수익률</th><th>당일</th><th>손절선</th></tr></thead>
+    <thead><tr><th>종목</th><th>평가금액</th><th>비중</th><th>한도소진</th><th>수익률</th><th>당일</th><th>손실 구간(참고)</th></tr></thead>
     <tbody></tbody>
   </table></div>
 
-  <h2>손절 관리 <span class="sub">§2.1 매입가 대비 −<span id="stopTxt"></span>% 이탈 = 규정 미집행 상태</span></h2>
+  <h2>손실 종목 현황 (참고) <span class="sub">매입가 대비 −<span id="stopTxt"></span>% 이하 — 손절 대상 아님 · 추가 매수 보류·기업 위험 점검 대상</span></h2>
   <div class="two">
-    <div class="card"><div class="kpi"><div class="lbl">손절선 이탈 (CRITICAL)</div><div class="val neg" id="critCnt">—</div><div class="cap" id="critCap"></div></div>
+    <div class="card"><div class="kpi"><div class="lbl">큰 손실 종목 (참고 · 중대 위험 공시 점검)</div><div class="val neg" id="critCnt">—</div><div class="cap" id="critCap"></div></div>
       <div class="scroll" style="margin-top:10px"><table id="critTbl"><thead><tr><th>종목</th><th>평가금액</th><th>수익률</th></tr></thead><tbody></tbody></table></div></div>
-    <div class="card"><div class="kpi"><div class="lbl">손절선 접근 (WATCH, −20%~−25%)</div><div class="val" style="color:var(--warn)" id="watchCnt">—</div><div class="cap" id="watchCap"></div></div>
+    <div class="card"><div class="kpi"><div class="lbl">손실 −20%~−25% 구간 (참고)</div><div class="val" style="color:var(--warn)" id="watchCnt">—</div><div class="cap" id="watchCap"></div></div>
       <div class="scroll" style="margin-top:10px"><table id="watchTbl"><thead><tr><th>종목</th><th>평가금액</th><th>수익률</th></tr></thead><tbody></tbody></table></div></div>
   </div>
-  <p class="note" style="margin-top:10px">※ 규정(§2.1)은 2026-07-12 제정 — 그 이전에 취득한 레거시 보유분에 소급 적용되어 이탈 종목이 많이 표시됩니다. 레거시 처리 방침(단계적 정리 / 예외 등록 / 손절선 재설정)은 별도 결정이 필요하며, 신규 매수부터는 규정이 온전히 적용됩니다.</p>
+  <p class="note" style="margin-top:10px">※ 2026-12-13 개정: 손절 규칙(§2.1 손절선 강제 매도)은 폐지했습니다. 손실 종목은 팔지 않고 보유하며, 매도는 ① 이익 실현 ② 기업의 중대 위험(파산·상장폐지·관리종목·감사의견 거절 등) ③ 현금 필요일 때만 합니다. 이 표는 추가 매수 보류와 기업 위험(공시) 점검 대상을 보여 주는 참고용입니다. (Weekly Trend Trading · 제로 투 원은 자체 규칙 유지)</p>
 
   <h2>하방 시나리오 &amp; 구조 진단</h2>
   <div class="grid g4" id="scen"></div>
@@ -212,8 +212,8 @@ function render(){
   const watch = S.holdings.filter(h=>h.ret!=null && h.ret > -T.stopPct && h.ret <= -0.20);
   const posOver = S.holdings.filter(h=>(h.eval_amount||0)/T.equity >= T.maxPos);
   const cashBreach = T.cashRatio < T.minCash;
-  let nB=posOver.length+(cashBreach?1:0)+(T.buyHalt?1:0), nC=crit.length, nW=watch.length;
-  const verdict = nC>0?["crit","CRITICAL — 손절 규정 미집행 상태"]
+  let nB=posOver.length+(cashBreach?1:0)+(T.buyHalt?1:0), nC=0, nW=0;   // 손실 종목은 위반이 아님(2026-12-13 손절 규칙 폐지)
+  const verdict = nC>0?["crit","CRITICAL"]
       : nB>0?["breach","BREACH — 한도 위반 있음"]
       : nW>0?["warn","WATCH — 경고 구간"] : ["ok","규정 준수"];
   document.getElementById("banner").innerHTML = `
@@ -238,10 +238,10 @@ function render(){
      cls: T.buyHalt?"crit":lvl(T.mChange==null?0:-T.mChange/T.mLimit)},
     {lbl:"최대 종목 비중 (§1.1 한도 "+S.rules.max_position_pct.value+"%)", val:pct(maxW),
      ratio:maxW/T.maxPos, cap:(maxH.name||"—")+" "+fmtE(maxH.eval_amount), cls:lvl(maxW/T.maxPos)},
-    {lbl:"손절선 이탈 종목 (§2.1)", val:crit.length+"종목",
-     ratio:crit.length?1:0,
-     cap:"평가액 합계 "+fmtE(crit.reduce((a,h)=>a+(h.eval_amount||0),0)),
-     cls:crit.length?"crit":"ok"},
+    {lbl:"큰 손실 종목 (참고 · 손절 없음)", val:crit.length+"종목",
+     ratio:crit.length?0.5:0,
+     cap:"평가액 합계 "+fmtE(crit.reduce((a,h)=>a+(h.eval_amount||0),0))+" — 중대 위험 공시만 점검",
+     cls:crit.length?"warn":"ok"},
   ];
   document.getElementById("kpis").innerHTML = kpi.map(k=>`
     <div class="card kpi"><div class="lbl"><span>${k.lbl}</span>${badge(k.cls,k.cls.toUpperCase())}</div>
@@ -251,7 +251,7 @@ function render(){
 
   renderTop();
 
-  // 손절 테이블
+  // 손실 종목 참고 테이블
   const rowsOf = list => list.map(h=>`<tr><td class="nm">${h.name}<span class="code">${h.code}</span></td>
       <td>${fmtE(h.eval_amount)}</td><td class="neg">${pct(h.ret)}</td></tr>`).join("");
   document.getElementById("critCnt").textContent = crit.length+"종목";
@@ -270,10 +270,10 @@ function render(){
   const top2 = (S.holdings[0]?.eval_amount||0)+(S.holdings[1]?.eval_amount||0);
   const top20 = S.holdings.slice(0,20).reduce((a,h)=>a+(h.eval_amount||0),0);
   const scen = [
-    {lbl:"전 종목 손절 발동 시 추가 손실", val:fmtE(addLoss), cap:"총자산의 "+pct(addLoss/T.equity)+" (이미 이탈분 제외)", cls:addLoss/T.equity>0.15?"breach":"warn"},
+    {lbl:"스트레스 — 전 종목 매입가 −"+S.rules.stop_loss_pct.value+"%까지 하락 시 추가 평가손실", val:fmtE(addLoss), cap:"총자산의 "+pct(addLoss/T.equity)+" (참고 시나리오 · 손절 아님)", cls:addLoss/T.equity>0.15?"breach":"warn"},
     {lbl:"상위 2종목 합산 비중", val:pct(top2/T.equity), cap:S.holdings.slice(0,2).map(h=>h.name).join(" · "), cls:lvl((top2/T.equity)/(T.maxPos*2))},
     {lbl:"상위 20종목 집중도", val:pct(top20/T.equity), cap:"나머지 "+(S.count-20)+"종목 = "+pct((T.evalSum-top20)/T.equity), cls:"ok"},
-    {lbl:"종목 수 (관리 가능성)", val:S.count+"종목", cap:S.count>50?"과분산 — 개별 종목 분석·손절 집행이 사실상 불가능한 규모":"", cls:S.count>50?"breach":"ok"},
+    {lbl:"종목 수 (관리 가능성)", val:S.count+"종목", cap:S.count>50?"과분산 — 개별 종목 분석·관리가 사실상 불가능한 규모":"", cls:S.count>50?"breach":"ok"},
   ];
   document.getElementById("scen").innerHTML = scen.map(k=>`
     <div class="card kpi"><div class="lbl"><span>${k.lbl}</span>${badge(k.cls,k.cls.toUpperCase())}</div>
@@ -290,7 +290,7 @@ function renderTop(){
     const w = (h.eval_amount||0)/T.equity, use = w/T.maxPos;
     const q = quotes[h.code];
     const day = q&&q.change_rate!=null? `<span class="${q.change_rate>=0?'pos':'neg'}">${q.change_rate>=0?'+':''}${q.change_rate}%</span>` : `<span class="live">—</span>`;
-    const st = h.ret==null?"—": h.ret<=-T.stopPct?badge("crit","이탈"): h.ret<=-0.2?badge("warn","접근"):badge("ok","정상");
+    const st = h.ret==null?"—": h.ret<=-T.stopPct?badge("warn","큰 손실"): h.ret<0?badge("ok","손실"):badge("ok","수익");
     return `<tr><td class="nm">${h.name}<span class="code">${h.code}</span></td>
       <td>${fmtE(h.eval_amount)}</td>
       <td>${pct(w)}<span class="wbar"><i style="width:${Math.min(100,use*100)}%"></i></span></td>
@@ -327,7 +327,7 @@ $("calcBtn").onclick=()=>{
   const p=+$("price").value, st=+$("stop").value, amtIn=+$("amt").value||null;
   const out=$("calcRes");
   if(!selCode||!p){out.innerHTML="종목과 매수가를 입력하세요.";return}
-  if(!st||st>=p){out.innerHTML=`<b style="color:var(--crit)">손절가가 없거나 매수가 이상입니다.</b><br><span class="note">손절 없는 매수는 사이징이 불가능합니다 (§2.1). 손절가를 먼저 정하세요.</span>`;return}
+  if(!st||st>=p){out.innerHTML=`<b style="color:var(--crit)">리스크 기준선이 없거나 매수가 이상입니다.</b><br><span class="note">기준선은 사이징(몇 주 살지) 계산용입니다. 매수가보다 낮게 입력하세요 — 매도 기준은 아닙니다.</span>`;return}
   const held = S.holdings.find(h=>h.code===selCode);
   const heldEval = held? held.eval_amount:0;
   // 규정상 최대 신규 매수 금액
@@ -341,7 +341,7 @@ $("calcBtn").onclick=()=>{
   const checks = [
     ["§1.1 종목 비중", (heldEval+qty*p)/T.equity <= T.maxPos+1e-9,
       `매수 후 ${pct((heldEval+qty*p)/T.equity)} / 한도 ${pct(T.maxPos)}${held?` (기존 보유 ${fmtE(heldEval)})`:""}`],
-    ["§2.1 손절폭", stopDrop <= T.stopPct+1e-9, `매수가 대비 −${(stopDrop*100).toFixed(1)}% / 규정 −${S.rules.stop_loss_pct.value}% 이내`],
+    ["리스크 기준선 폭(사이징)", stopDrop <= T.stopPct+1e-9, `매수가 대비 −${(stopDrop*100).toFixed(1)}% / 기준 −${S.rules.stop_loss_pct.value}% 이내`],
     ["§2.2 월간 한도", !T.buyHalt, T.buyHalt?"월간 손실 한도 도달 — 신규 매수 중단":"월간 한도 여유 있음"],
     ["§3.1 현금 유지", T.cash-qty*p >= T.minCash*T.equity-1e-9, `매수 후 현금 ${fmtE(T.cash-qty*p)} / 최소 ${fmtE(T.minCash*T.equity)}`],
   ];
@@ -349,7 +349,7 @@ $("calcBtn").onclick=()=>{
   out.innerHTML = `
     <div class="row"><span>규정상 최대 신규 매수 금액</span><b>${fmt(capMax)}원</b></div>
     <div class="row"><span>점검 대상 ${amtIn?"(입력 금액)":"(최대치 기준)"}</span><b class="big">${fmt(qty)}주 ≈ ${fmt(qty*p)}원</b></div>
-    <div class="row"><span>손절 시 손실 (${fmt(st)}원 이탈)</span><b class="neg">−${fmt(loss)}원 (총자산의 ${pct(loss/T.equity,2)})</b></div>
+    <div class="row"><span>기준선까지 하락 시 평가손실 (${fmt(st)}원, 손절 아님)</span><b class="neg">−${fmt(loss)}원 (총자산의 ${pct(loss/T.equity,2)})</b></div>
     ${checks.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]?badge("ok","PASS"):badge("crit","FAIL")} <span class="note">${c[2]}</span></span></div>`).join("")}
     <div class="row"><span>종합</span><b style="color:${allOk?"var(--ok)":"var(--crit)"}">${allOk?"진행 가능":"위반 — 강행 시 사유를 Journal에 기록"}</b></div>`;
 };

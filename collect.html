@@ -95,7 +95,7 @@ function card(o){
    <div><span>컨센 목표가</span>${fmt(c.target)}</div><div><span>목표 괴리</span>${pct(c.upside_pct)}</div><div><span>외인 소진율</span>${v.foreign_rate!=null?fmt(v.foreign_rate,1)+'%':'—'}</div>
   </div>
   ${o.vp?`<div class="th">매물대 <b>${esc(o.vp.label)}</b> · 아래 매물 ${fmt(o.vp.pct_below,1)}% · 1차 저항 ${o.vp.r1?fmt(o.vp.r1.low)+'~'+fmt(o.vp.r1.high):'—'} · 1차 지지 ${o.vp.s1?fmt(o.vp.s1.low)+'~'+fmt(o.vp.s1.high):'—'}</div>`:''}
-  ${t?`<div class="th">논거 <b>${esc(t.status||'')}</b> · 목표 ${fmt(t.target)} (${pct(t.to_target_pct)}) · 손절 ${fmt(t.stop)} (여유 ${pct(t.to_stop_pct)})</div>`:''}
+  ${t?`<div class="th">논거 <b>${esc(t.status||'')}</b> · 목표 ${fmt(t.target)} (${pct(t.to_target_pct)}) · 기준선(참고) ${fmt(t.stop)} (${pct(t.to_stop_pct)})</div>`:''}
   ${flowTable(o.flows)}
   ${(o.disclosures||[]).length?`<div class="disc">${o.disclosures.map(d=>`📄 <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>${d.flags.map(f=>`<span class="tag ${d.risky?'r':''}">${esc(f)}</span>`).join('')}`).join('<br>')}</div>`:''}
   ${o.price_check==='불일치'?`<div class="err">⚠️ 야후 종가 ${fmt(o.yahoo_close)}와 불일치 — 확인 필요</div>`:''}
