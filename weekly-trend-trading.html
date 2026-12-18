@@ -311,11 +311,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
   function pyramid(D){
     var box=document.getElementById('pyramid'),kb=document.getElementById('pyr-kpis');if(!box)return;
-    var rows=[],closed=[];
+    var rows=[],closed=[],seen={};
     function take(src,book){(src||[]).forEach(function(p){if(p.tranche_rule!=='pyramid'&&!p.pyramid)return;
+      var key=book+'|'+(p.code||p.name)+'|'+(p.entry_date||'');if(seen[key])return;seen[key]=1;
       (p.tranches||[]).forEach(function(t){if(t.status==='filled')rows.push({book:book,name:p.name,code:p.code,n:t.n,date:t.date,price:t.price,qty:t.qty,amount:t.amount||(t.price&&t.qty?t.price*t.qty:null),trigger:t.trigger||t.rule,avg:t.avg_after,stop:t.stop_after,st:p.status||'정산'});});
       if(p.pyramid&&p.pyramid.effect_pp!=null)closed.push(Object.assign({book:book,name:p.name},p.pyramid));});}
-    take(D.positions,'본');take(D.history,'본');if(D.shadow){take(D.shadow.positions,'👻');take(D.shadow.history,'👻');}
+    take(D.history,'본');take(D.positions,'본');if(D.shadow){take(D.shadow.history,'👻');take(D.shadow.positions,'👻');}
     var main=closed.filter(function(x){return x.book==='본';});
     var n=main.length,sumW=main.reduce(function(s,x){return s+(+x.effect_won||0);},0),sumP=n?main.reduce(function(s,x){return s+(+x.effect_pp||0);},0)/n:null;
     var r2=main.filter(function(x){return +x.filled>=2;}).length,r3=main.filter(function(x){return +x.filled>=3;}).length;
