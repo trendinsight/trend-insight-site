@@ -19,6 +19,8 @@
        background:rgba(7,11,26,.86);z-index:5}
   #top h1{font-size:16px;margin:0;font-weight:800;white-space:nowrap}
   #top h1 a{color:inherit;text-decoration:none}
+  #top h1 .en{font-size:.78em;font-weight:600;opacity:.7}
+  @media(max-width:640px){#top h1 .en{display:block;font-size:11px;line-height:1.2}}
   #crumb{font-size:13px;color:var(--sub);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   #crumb b{color:var(--txt)}
   #crumb button{background:none;border:0;color:#8fb4ff;font-size:13px;cursor:pointer;padding:2px 0}
@@ -138,7 +140,7 @@
 <body>
 <div id="app">
   <div id="top">
-    <h1><a href="index.html">🧊 산업 다면체 지도</a></h1>
+    <h1><a href="index.html">🧊 산업 다면체 지도 <span class="en">(Industry Polyhedron)</span></a></h1>
     <div id="crumb"></div>
     <div class="sp"></div>
     <div id="sbox"><input id="sq" type="search" placeholder="테마·업종·종목 검색 (예: 로봇 관련주)" autocomplete="off"><div id="sres"></div></div>
