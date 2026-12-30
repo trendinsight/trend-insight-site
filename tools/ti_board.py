@@ -23,6 +23,7 @@ import argparse, glob, json, os, sys, urllib.error, urllib.request
 
 DEFAULT_SITE = "https://trend-insight-site.sungsangkyung77.workers.dev"
 UA = "ti-board/1.0"
+PRIVATE = {"stoploss", "decision-board", "thesis-board"}
 
 
 def _cfg_candidates():
@@ -76,7 +77,8 @@ class BoardError(RuntimeError):
 def pull(name, default=None, cfg=None):
     """현재 서빙 중인 보드 JSON(dict/list). 없으면 default (None이면 예외)."""
     cfg = cfg if cfg is not None else load_config()
-    st, txt, _ = _req("GET", f"{_site(cfg)}/api/board/{name}")
+    # 비공개 보드(매도 판정·결재·논거)는 토큰이 있어야 원본이 온다. 없으면 날짜만 담긴 축약본(restricted)
+    st, txt, _ = _req("GET", f"{_site(cfg)}/api/board/{name}", cfg.get("git_token") if name in PRIVATE else None)
     if st == 200:
         return json.loads(txt)
     if st == 404 and default is not None:

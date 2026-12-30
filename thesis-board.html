@@ -288,7 +288,8 @@ document.body.addEventListener("click",e=>{
   if(b.dataset.del){setPending(getPending().filter(n=>n!==b.dataset.del));render()}
 });
 
-fetch("data/thesis-board.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+fetch("data/thesis-board.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  if(d.restricted){(function(){var n=document.createElement("div");n.setAttribute("role","status");n.style.cssText="max-width:1100px;margin:18px auto;padding:16px 20px;border:1px solid #c9d3e3;border-radius:12px;background:#f5f7fb;color:#1c2533;font-size:16px;font-weight:700;text-align:center";n.textContent="🔒 운영자 본인만 볼 수 있는 자료입니다.";var h=document.querySelector("main")||document.querySelector(".wrap")||document.querySelector(".container")||document.body;h.insertBefore(n,h.firstChild);})();}
   STOCKS=d.stocks||[];
   document.getElementById("updated").textContent=d.updated||"—";
   const c=d.counts||{};

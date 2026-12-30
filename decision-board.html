@@ -175,7 +175,8 @@ function render(){
       </div>
     </details>`).join("");
 }
-fetch("data/decision-board.json").then(r=>r.json()).then(j=>{
+fetch("data/decision-board.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+  if(j.restricted){document.getElementById("updated").textContent="갱신 "+(j.updated||"—");(function(){var n=document.createElement("div");n.setAttribute("role","status");n.style.cssText="max-width:1100px;margin:18px auto;padding:16px 20px;border:1px solid #c9d3e3;border-radius:12px;background:#f5f7fb;color:#1c2533;font-size:16px;font-weight:700;text-align:center";n.textContent="🔒 운영자 본인만 볼 수 있는 자료입니다.";var h=document.querySelector("main")||document.querySelector(".wrap")||document.querySelector(".container")||document.body;h.insertBefore(n,h.firstChild);})();return;}
   DATA=j;
   document.getElementById("updated").textContent = "갱신 " + j.updated + " · 결재 " + j.decisions.length + "건";
   const n=j.decisions.length;

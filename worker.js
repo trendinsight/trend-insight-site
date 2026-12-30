@@ -813,7 +813,19 @@ async function wlsJudge(env, code, cyc) {
     judged_at: kstNow(), cycle: cyc.idx, cycle_start: cyc.start, next: cyc.next,
   };
 }
+// 논거 보드 판정은 운영자 본인에게만 — 그 외에는 신호(매수/보류)만 남기고 논거 문구를 뺀다
 async function handleWlSignal(req, url, env, ctx) {
+  const res = await wlSignalFull(req, url, env, ctx);
+  if (await privAllowed(req, env)) return res;
+  const o = await res.json().catch(() => ({ ok: false, error: "조회 실패" }));
+  if (o.thesis) {
+    delete o.thesis;
+    o.detail = String(o.detail || "").replace(/ · 논거 [A-Z]+$/, "");
+    if (/^논거/.test(o.sub || "")) { o.sub = "보류"; o.why = "종합 점검 결과 — 추가 매수 보류"; }
+  }
+  return new Response(JSON.stringify(o), { status: res.status, headers: JSON_HEADERS });
+}
+async function wlSignalFull(req, url, env, ctx) {
   const code = url.pathname.slice("/api/wl-signal/".length).replace(/[^0-9A-Za-z]/g, "");
   if (!/^[0-9A-Z]{6}$/.test(code)) return new Response(JSON.stringify({ ok: false, error: "code 필요" }), { status: 400, headers: JSON_HEADERS });
   const cyc = wlsCycle();
@@ -2894,6 +2906,12 @@ export default {
     }
     const authRedir = await authGate(req, url, env);
     if (authRedir) return authRedir;
+
+    // 매도 판정·결재·논거 보드 — 본인 로그인(또는 게시 토큰) 전용, 그 외에는 날짜만 담은 축약본
+    {
+      const pr = await privGate(req, url, env, ctx);
+      if (pr) return pr;
+    }
 
     // Trend Insight AI — 소유자 전용 대화형 두뇌 조회 (읽기 전용)
     if (url.pathname.startsWith("/api/chat")) {
@@ -5159,6 +5177,55 @@ async function boardServe(req, url, env, ctx, name) {
   });
 }
 
+// ── 비공개 보드 (2026-12-30) ──────────────────────────────────────
+//  보유종목·결재·논거가 담긴 데이터는 운영자 본인 로그인 또는 게시 토큰(Bearer git_token)에만 준다.
+//  그 외 요청에는 갱신일·건수만 담은 축약본(restricted:true)을 준다 — 신선도 점검과 홈 카드가 계속 동작하도록.
+//  확인 중 오류가 나면 공개하지 않는 쪽으로 처리한다.
+const PRIV_BOARDS = new Set(["stoploss", "decision-board", "thesis-board"]);
+const PRIV_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "private, no-store", "vary": "Cookie, Authorization" };
+
+async function privAllowed(req, env) {
+  try {
+    if (await bbsOwner(req, env)) return true;
+    return !!req.headers.get("authorization") && (await boardAuth(req, env));
+  } catch (e) { return false; }
+}
+
+function privName(pathname) {
+  let p = pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* 그대로 비교 */ }
+  const s = p.toLowerCase().split("/").filter(Boolean);
+  if (s[0] === "data" && s[1]) { const n = s[1].replace(/\.json$/, ""); return PRIV_BOARDS.has(n) ? n : null; }
+  if (s[0] === "api" && s[1] === "board" && PRIV_BOARDS.has(s[2]) && s[3] !== "meta") return s[2];
+  return null;
+}
+
+async function privGate(req, url, env, ctx) {
+  // 보유 전 종목을 계산해 돌려주는 매도 판정 API
+  if (/^\/api\/stoploss\/(scan|refresh)\/*$/.test(url.pathname)) {
+    if (await privAllowed(req, env)) return null;
+    return new Response(JSON.stringify({ ok: false, restricted: true, error: "운영자 본인만 볼 수 있습니다" }), { status: 403, headers: PRIV_HEADERS });
+  }
+  const name = privName(url.pathname);
+  if (!name || (req.method !== "GET" && req.method !== "HEAD")) return null; // 쓰기는 handleBoard 가 토큰으로 인증
+  let text = null;
+  if (name === "stoploss") text = await env.GAUGE_KV.get("stoploss-result");
+  else {
+    const kv = await boardServe(req, url, env, ctx, name).catch(() => null);
+    const r = kv || await env.ASSETS.fetch(new Request(url.origin + "/data/" + name + ".json"));
+    if (r.status === 200) text = await r.text();
+  }
+  if (text == null) return new Response(JSON.stringify({ ok: false, error: "데이터 없음" }), { status: 404, headers: PRIV_HEADERS });
+  if (await privAllowed(req, env)) return new Response(text, { headers: PRIV_HEADERS });
+  let d = {};
+  try { d = JSON.parse(text) || {}; } catch (e) { /* 빈 축약본 */ }
+  const pub = { restricted: true, notice: "운영자 본인만 볼 수 있는 자료입니다", updated: d.updated ?? null };
+  if (name === "stoploss") Object.assign(pub, { session: d.session ?? null, as_of: d.as_of ?? null, market: d.market ?? null, results: [] });
+  if (name === "decision-board") pub.decisions = [];
+  if (name === "thesis-board") Object.assign(pub, { counts: d.counts ?? {}, stocks: [] });
+  return new Response(JSON.stringify(pub), { headers: PRIV_HEADERS });
+}
+
 async function boardAuth(req, env) {
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (tok.length < 20) return false;
@@ -5249,6 +5316,7 @@ async function handleBoard(req, url, env, ctx) {
       let parsed;
       try { parsed = JSON.parse(text); } catch (e) { return boardJson(400, { ok: false, error: "JSON 파싱 실패: " + e.message }); }
       if (parsed === null || typeof parsed !== "object") return boardJson(400, { ok: false, error: "JSON 객체/배열만 허용" });
+      if (parsed.restricted === true) return boardJson(400, { ok: false, error: "공개용 축약본은 게시할 수 없습니다 — 토큰을 넣어 원본을 다시 받으세요" });
       const cur = await env.GAUGE_KV.get("board:" + name);
       if (cur != null) await env.GAUGE_KV.put("board:" + name + ":prev", cur);
       const meta = { name, bytes: buf.byteLength, sha: await boardShaBuf(buf), updated_at: new Date().toISOString(),
@@ -6291,6 +6359,7 @@ async function handleStage3(req, url, env, ctx) {
       if ((fresh || !has) && !owner && !(await s3Limit(env, "stock:" + m.id, 40)))
         return s3Json({ ok: false, error: "조회가 많습니다(10분 40건). 잠시 후 다시 시도하세요" }, 429);
       const o = await stockLookup(env, code, { fresh });
+      if (!owner) delete o.thesis;   // 논거 보드 내용은 운영자 본인에게만
       // 서버 수집 최신 기록에 있으면 날짜 표시
       try {
         const lat = JSON.parse((await env.GAUGE_KV.get("collect:latest")) || "null");

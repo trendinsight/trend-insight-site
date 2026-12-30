@@ -1,5 +1,5 @@
 /* Trend Insight PWA 서비스워커 — 네트워크 우선, 실패 시 캐시 폴백 */
-const CACHE = 'ti-v3'; // 2026-12-03: 반쪽 배포 사고 때 저장된 옛날 홈 사본 제거
+const CACHE = 'ti-v4'; // 2026-12-03: 반쪽 배포 사고 때 저장된 옛날 홈 사본 제거
 const CORE = ['/', '/index.html', '/icon-192.png', '/icon-512.png', '/manifest.json'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('.pdf')) return;            // PDF도 브라우저 기본 처리 (래퍼/원본 판단은 서버가)
   e.respondWith(
     fetch(req).then(res => {
-      if (res && res.ok && res.type === 'basic') {
+      if (res && res.ok && res.type === 'basic' && !/no-store/.test(res.headers.get('cache-control') || '')) { // 비공개 자료는 기기에 남기지 않음
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
       }
