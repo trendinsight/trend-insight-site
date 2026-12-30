@@ -23,7 +23,7 @@ import argparse, glob, json, os, sys, urllib.error, urllib.request
 
 DEFAULT_SITE = "https://trend-insight-site.sungsangkyung77.workers.dev"
 UA = "ti-board/1.0"
-PRIVATE = {"stoploss", "decision-board", "thesis-board"}
+PRIVATE = {"stoploss", "decision-board", "thesis-board", "kongming-board"}
 
 
 def _cfg_candidates():

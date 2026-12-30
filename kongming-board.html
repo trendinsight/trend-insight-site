@@ -313,6 +313,7 @@ function donut(dist) {
 function render(data, isDemo) {
   document.getElementById("updated").textContent = "갱신: " + data.updated;
   if (isDemo) document.getElementById("demoBanner").style.display = "block";
+  if (data.restricted) { document.getElementById("list").innerHTML = `<p class="empty">🔒 운영자 본인만 볼 수 있는 자료입니다.</p>`; return; }
   const ds = data.decisions || [];
   if (!ds.length) { document.getElementById("list").innerHTML = `<p class="empty">아직 게시된 책략이 없습니다. 공명 스킬 실행 시 이곳에 쌓입니다.</p>`; return; }
   document.getElementById("stats").style.display = "";

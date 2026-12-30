@@ -219,6 +219,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
 /* ── 상태 로드 ── */
 async function load(){
   const r=await fetch("/api/journal/state").then(r=>r.json());
+  if(r.restricted){const m=document.createElement("div");m.style.cssText="margin:18px auto;padding:16px 20px;border:1px solid #c9d3e3;border-radius:12px;background:#f5f7fb;color:#1c2533;font-size:16px;font-weight:700;text-align:center";m.textContent="🔒 운영자 본인만 볼 수 있는 자료입니다.";const k=$("#mktbox")||document.body.firstElementChild;k.parentNode.insertBefore(m,k);return;}
   if(!r.ok){toast("데이터 로드 실패: "+r.error);return;}
   ST=r.data;
   renderKpis();renderRemind();renderCalc();renderOpen();renderLog();renderLessons();

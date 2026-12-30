@@ -1522,6 +1522,9 @@ async function handleJournal(req, url, env, ctx) {
   const p = url.pathname.slice("/api/journal/".length);
   try {
     if (p === "state" && req.method === "GET") {
+      // 매매 기록·현금·평가금액 — 운영자 본인 로그인, 게시 토큰, 저널 토큰만
+      if (!(await privAllowed(req, env)) && !(await tjAuth(req, env).catch(() => false)))
+        return new Response(JSON.stringify({ ok: false, restricted: true, error: "운영자 본인만 볼 수 있습니다" }), { status: 403, headers: PRIV_HEADERS });
       const [rules, meta, open, closed, lessons] = await Promise.all([
         env.RISK_DB.prepare("SELECT key,value,label FROM rules").all(),
         env.RISK_DB.prepare("SELECT key,value FROM meta WHERE key NOT LIKE '%token%'").all(),
@@ -3164,6 +3167,8 @@ export default {
       const htmlOut = new HTMLRewriter().on("head", {
         element(el) {
           el.append(`<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "33e842c948b94e4787347cd2487af700"}'></script>`, { html: true });
+          // 돈의 흐름: 업종 행방 표에 대표 종목 표시 (페이지는 PC에서 매번 새로 만들어지므로 여기서 주입해야 유지된다)
+          if (/^\/money-flow(\.html)?$/.test(url.pathname)) el.append(`<script defer src="/money-flow-reps.js?v=2026123001"></script>`, { html: true });
           // 리포트 페이지에는 종목 도구 연결 위젯을 자동 주입 (기존·신규 게시물 공통)
           if (isPost) el.append(`<script defer src="/post-tools.js?v=2026080802"></script>`, { html: true });
           // 리포트·PDF 뷰어 페이지에는 뒤로/홈 내비를 자동 주입 (상단 고정 + 우하단 플로팅)
@@ -5181,7 +5186,7 @@ async function boardServe(req, url, env, ctx, name) {
 //  보유종목·결재·논거가 담긴 데이터는 운영자 본인 로그인 또는 게시 토큰(Bearer git_token)에만 준다.
 //  그 외 요청에는 갱신일·건수만 담은 축약본(restricted:true)을 준다 — 신선도 점검과 홈 카드가 계속 동작하도록.
 //  확인 중 오류가 나면 공개하지 않는 쪽으로 처리한다.
-const PRIV_BOARDS = new Set(["stoploss", "decision-board", "thesis-board"]);
+const PRIV_BOARDS = new Set(["stoploss", "decision-board", "thesis-board", "kongming-board"]);
 const PRIV_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "private, no-store", "vary": "Cookie, Authorization" };
 
 async function privAllowed(req, env) {
@@ -5221,7 +5226,7 @@ async function privGate(req, url, env, ctx) {
   try { d = JSON.parse(text) || {}; } catch (e) { /* 빈 축약본 */ }
   const pub = { restricted: true, notice: "운영자 본인만 볼 수 있는 자료입니다", updated: d.updated ?? null };
   if (name === "stoploss") Object.assign(pub, { session: d.session ?? null, as_of: d.as_of ?? null, market: d.market ?? null, results: [] });
-  if (name === "decision-board") pub.decisions = [];
+  if (name === "decision-board" || name === "kongming-board") pub.decisions = [];
   if (name === "thesis-board") Object.assign(pub, { counts: d.counts ?? {}, stocks: [] });
   return new Response(JSON.stringify(pub), { headers: PRIV_HEADERS });
 }
