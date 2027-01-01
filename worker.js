@@ -1,4 +1,5 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
+import { ET_NAME, etfTrendDaily } from "./etf-trend-worker.js";
 // Trend Insight — Cloudflare Worker
 // 1) 시장 온도계: cron(매 거래일 13:00·16:00 KST)마다 코스피/코스닥 + 다우/나스닥/S&P500
 //    지표를 KV에 저장,
@@ -2876,6 +2877,11 @@ export default {
     ctx.waitUntil((async () => { try { const k = "cron:log"; const a = JSON.parse((await env.GAUGE_KV.get(k)) || "[]");
       a.unshift({ cron: event.cron, at: new Date(event.scheduledTime || Date.now()).toISOString() });
       await env.GAUGE_KV.put(k, JSON.stringify(a.slice(0, 40))); } catch (e) {} })());
+    // ETF 7종 추세 전략 — 평일 16:35 KST 전용(16:00 마감 작업과 분리해 서브요청 한도를 나눈다). 신호가 바뀐 월말에만 텔레그램
+    { const t = new Date(event.scheduledTime || Date.now());
+      if (t.getUTCHours() === 7 && t.getUTCMinutes() >= 30) {
+        if (t.getUTCDay() >= 1 && t.getUTCDay() <= 5) ctx.waitUntil(etDaily(env).catch(e => console.log("etf-trend", e && e.message)));
+        return; } }
     // 보유종목 주간 볼린저 판정 — 금요일 UTC 8시대(17:00~17:56 KST) 7분 간격 단계 실행(크론이 금요일만 울림)
     if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) {
       ctx.waitUntil(bbsStep(env).catch(e => console.log("bbstock", e && e.message))); return; }
@@ -3178,7 +3184,7 @@ export default {
           // 홈 포함 모든 페이지에 뒤로 ← / 앞으로 → 화살표 내비 주입 (좌하단)
           el.append(`<script defer src="/history-nav.js?v=2026112601"></script>`, { html: true });
           // 홈을 제외한 모든 페이지에 공용 플로팅 내비 주입
-          if (!isHome) el.append(`<script defer src="/site-nav.js?v=2026112601"></script>`, { html: true });
+          if (!isHome) el.append(`<script defer src="/site-nav.js?v=2027010201"></script>`, { html: true });
           // 3단계 공용 위젯(종목 즉석 조회 패널·메모/댓글·SOTP 동기화) — 홈·로그인 화면 제외
           if (!isHome && !/^\/(login|signup|terms)(\.html)?$/.test(url.pathname)) el.append(`<script defer src="/ti-widgets.js?v=2026100201"></script>`, { html: true });
         }
@@ -4034,7 +4040,7 @@ main{max-width:1000px;margin:0 auto;padding:20px 14px 40px}
 </main>
 <script defer src="/post-nav.js?v=2026100501"></script>
 <script defer src="/pdf-viewer.js?v=2026080802"></script>
-<script defer src="/site-nav.js?v=2026112601"></script>
+<script defer src="/site-nav.js?v=2027010201"></script>
 <script defer src="/history-nav.js?v=2026112601"></script>
 </body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
@@ -4406,6 +4412,7 @@ const AI_BOARDS = [
   ["memory-stocks", "메모리 관련주", "memory-price-tracker", "memory-price.html", "삼성전자·SK하이닉스 주가 대비"],
   ["semicon-cycle-data", "반도체 사이클 고점 지도", "semicon-cycle-map", "semicon-cycle.html", "소부장 40종목 고점 시기·고점가 추정"],
   ["semicon-cycle-prices", "반도체 사이클 시세", "semicon-cycle-map", "semicon-cycle.html", "소부장 40종목 현재가·120일선·RSI·1개월 수익률"],
+  ["etf-trend", "ETF 7종 추세 전략", "etf-trend", "etf-trend.html", "국내 ETF 7종(주식·채권·금·원유·달러·콩)의 월말 보유/현금 신호와 다음 확정일"],
   // ── 스크리닝·발굴 ──
   ["new-high", "52주 신고가 레이더", "new-high-radar", "new-high.html", "52주 신고가 종목과 판정"],
   ["turnaround", "턴어라운드 스크리너", "turnaround-screener", "turnaround.html", "흑자전환 종목 퍼널"],
@@ -5294,6 +5301,9 @@ async function handleBoard(req, url, env, ctx) {
     if (name === LD_NAME && op === "daily" && req.method === "POST") {
       return boardJson(200, await ldDaily(env, url.origin));
     }
+    if (name === ET_NAME && op === "daily" && req.method === "POST") {
+      return boardJson(200, await etDaily(env, url.origin, { test: url.searchParams.get("test") === "1" }));
+    }
 
     if (req.method === "DELETE" || op === "reset") {
       await boardRetire(env, name, "reset" + (source ? ":" + source : ""));
@@ -5346,6 +5356,23 @@ async function handleBoard(req, url, env, ctx) {
 //  · 결과는 보드 KV(board:industry-leaders)에 저장 → /data/industry-leaders.json 이 즉시 최신본 서빙
 //  수동 실행: POST /api/board/industry-leaders/daily (Bearer git_token)
 // ════════════════════════════════════════════════════════════════════
+// ETF 7종 추세 전략 연결부 — 계산·알림 규칙은 etf-trend-worker.js
+async function etDaily(env, origin = "https://assets.local", opt = {}) {
+  return etfTrendDaily({
+    fetchRows: code => fetchIndex(code, 420),
+    loadState: () => env.GAUGE_KV.get("etf-trend:state", "json"),
+    saveState: s => env.GAUGE_KV.put("etf-trend:state", JSON.stringify(s)),
+    telegram: text => slTelegram(env, text),
+    saveBoard: async obj => {
+      const text = JSON.stringify(obj), buf = new TextEncoder().encode(text);
+      const m = { name: ET_NAME, bytes: buf.byteLength, sha: await boardShaBuf(buf), updated_at: new Date().toISOString(),
+        source: "etDaily", static_sha: await boardStaticSha(env, origin, ET_NAME) };
+      await env.GAUGE_KV.put("board:" + ET_NAME, text);
+      await env.GAUGE_KV.put("boardmeta:" + ET_NAME, JSON.stringify(m));
+    },
+  }, opt);
+}
+
 const LD_NAME = "industry-leaders";
 // ASSETS 바인딩은 호스트를 보지 않으므로 크론(요청 없음)에서는 임의 origin 으로 정적 파일을 읽는다
 async function ldDaily(env, origin = "https://assets.local") {

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF 7종 추세 전략 | Trend Insight</title>
+<meta name="description" content="국내 ETF 7종의 월말 종가와 10개월 평균을 비교해 보유/현금 신호를 한 달에 한 번 확정하는 도구">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#4b5563;--bd:#d9dee6;--navy:#1B3A6B;--org:#C24A10;--orgbg:#fdebdd;--cash:#e9eef6;--warn:#fff4e5;--warnb:#f5c27a;--red:#b22f2f;--blue:#4a7ebd;--bar:#8fa3c4}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mut:#b4bcc8;--bd:#303846;--navy:#a9c4f5;--org:#ff9a5c;--orgbg:#3a2415;--cash:#1f2733;--warn:#2a2112;--warnb:#7a5a1f;--red:#ff7b72;--blue:#8ab8ff;--bar:#5b7099}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.65 -apple-system,"Malgun Gothic","Noto Sans KR",sans-serif}
+.w{max-width:1080px;margin:0 auto;padding:20px 16px 96px}
+.home{font-size:16px;color:var(--mut);text-decoration:none}
+h1{font-size:30px;line-height:1.3;margin:8px 0 4px;letter-spacing:-.5px}
+h2{font-size:22px;margin:38px 0 12px;color:var(--navy)}
+p{margin:8px 0}.sub{color:var(--mut)}
+.warn{background:var(--warn);border:1px solid var(--warnb);border-radius:10px;padding:12px 16px;margin:16px 0}
+.top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-top:16px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+.box .k{color:var(--mut);font-size:16px}.box .v{font-size:25px;font-weight:800;line-height:1.35}
+.row{display:grid;grid-template-columns:minmax(210px,1.4fr) minmax(190px,1.5fr) minmax(150px,1fr) 92px;gap:16px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+.row b{font-size:20px}.row .nm{color:var(--mut);font-size:16px}.row code{font:700 16px ui-monospace,Consolas,monospace;color:var(--navy)}
+.sig{font-weight:800;font-size:19px;text-align:center;border-radius:8px;padding:7px 0;background:var(--cash);color:var(--mut)}
+.sig.on{background:var(--orgbg);color:var(--org)}
+.px{text-align:right}.px b{font-size:19px}.px span{display:block;color:var(--mut);font-size:16px}
+.bar{position:relative;height:26px;background:linear-gradient(var(--tx),var(--tx)) 50% 0/2px 100% no-repeat}
+.bar i{position:absolute;top:4px;bottom:4px;background:var(--bar)}.bar i.up{background:var(--org)}
+.gap{text-align:center;font-weight:700;font-size:16px}
+.prov{grid-column:1/-1;font-size:16px;color:var(--org);font-weight:700}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:16.5px}
+th,td{padding:10px 13px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}th{color:var(--mut)}
+th:first-child,td:first-child,.l{text-align:left!important}
+td.h{background:var(--orgbg);color:var(--org);font-weight:700;text-align:center}td.c{color:var(--mut);text-align:center}
+.hi td{font-weight:800;background:var(--orgbg)}
+label{font-weight:700}input{font:inherit;font-size:19px;width:210px;max-width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);text-align:right;margin:0 6px}
+li{margin:6px 0}
+@media(max-width:760px){.top{grid-template-columns:1fr 1fr}.top .box:first-child{grid-column:1/-1}
+.row{grid-template-columns:1fr auto;gap:10px 14px}.row .mid{grid-column:1/-1;grid-row:2}.row .px{grid-column:1/-1;text-align:left}.row .px span{display:inline;margin-left:8px}.row .sig{width:84px;grid-column:2;grid-row:1}}
+</style></head><body><div class="w">
+<a class="home" href="/">← Trend Insight</a>
+<h1>ETF 7종 추세 전략</h1>
+<p class="sub">월말 가격이 10개월 평균보다 위면 보유하고, 아래면 팔아서 현금으로 둡니다. 한 달에 한 번만 확정합니다.</p>
+<div class="warn"><b>먼저 확인하세요.</b> ‘보유’는 평균보다 위에 있다는 뜻이며, 곧 오른다는 예측이나 매수 추천이 아닙니다. 산 직후 신호가 바뀌어 손실을 보고 팔 수도 있습니다.</div>
+<div id="app"><p>불러오는 중입니다.</p></div>
+
+<h2>종목당 얼마씩 넣나</h2>
+<div class="box"><label for="amt">전략 총액</label><input id="amt" inputmode="numeric" value="7,000,000">원
+<div id="calc"></div></div>
+
+<h2>월 1회 실행 방법</h2>
+<ol class="box" style="padding-left:40px;margin:0">
+<li>전략에 쓸 총액을 정하고 7로 나눕니다.</li>
+<li>매월 마지막 거래일 종가로 신호를 확정합니다. 서버가 평일 오후 4시 35분쯤 자동으로 계산합니다.</li>
+<li>신호가 바뀐 종목만 다음 거래일에 사거나 팝니다. 현금 몫을 다른 종목에 더 넣지 않습니다.</li></ol>
+
+<h2>과거 결과</h2>
+<div class="tw"><table><tr><th>방식 (2012년 8월~2026년 12월)</th><th>연 수익률</th><th>최대 낙폭</th></tr>
+<tr><td>코스피200만 보유</td><td>10.4%</td><td>-50.5%</td></tr><tr><td>7개 그냥 보유</td><td>5.7%</td><td>-21.8%</td></tr>
+<tr class="hi"><td>7개 추세 + 현금</td><td>4.6%</td><td>-9.9%</td></tr><tr><td>7개 추세, 매수·매도 양방향</td><td>3.1%</td><td>-19.8%</td></tr></table></div>
+<p class="sub">매매비용 0.1%를 넣었고 배당, 현금 이자, 세금은 뺐습니다. 월말 종가에 바로 매매한 것으로 계산했습니다. 낙폭이 줄어드는 만큼 강세장 수익도 줄어듭니다. 앞으로도 같은 결과가 나온다는 보장은 없습니다.</p>
+
+<h2>거래량이 적은 종목의 대안</h2>
+<div class="tw"><table><tr><th>자산</th><th class="l">검증용 종목</th><th class="l">대안</th><th class="l">참고</th></tr>
+<tr><td>달러</td><td class="l">138230 (539주, 0.37%)</td><td class="l">KODEX 미국달러선물 261240 (30,538주, 0.25%)</td><td class="l">같은 지수라 거의 같음</td></tr>
+<tr><td>S&amp;P500</td><td class="l">143850 (928주, 0.23%)</td><td class="l">TIGER 미국S&amp;P500 360750 (약 1,590만주, 0.007%)</td><td class="l">환율 영향을 받음</td></tr>
+<tr><td>금</td><td class="l">132030 (83,689주, 0.68%)</td><td class="l">ACE KRX금현물 411060 (978,709주, 0.19%)</td><td class="l">환율 영향을 받음</td></tr>
+<tr><td>콩</td><td class="l">138920 (59주, 0.68%)</td><td class="l">확인한 대안 없음</td><td class="l">반드시 지정가로 주문</td></tr></table></div>
+<p class="sub">괄호는 2026년 12월 30일 하루 거래량과 보수입니다. 대안을 사면 신호도 그 종목 가격으로 다시 계산해야 합니다.</p>
+
+<h2>세금과 주의사항</h2>
+<ul class="box" style="padding-left:40px;margin:0"><li>KODEX 200의 매매차익은 비과세이고, 나머지 6개의 차익에는 배당소득세 15.4%가 붙습니다.</li>
+<li>콩 ETF는 거래가 너무 적어 금액이 크면 사고팔기 어렵습니다.</li><li>박스권에서는 사고팔기를 반복하며 손실이 쌓일 수 있습니다.</li></ul>
+</div>
+<script>
+const $=s=>document.querySelector(s),won=v=>Math.round(v).toLocaleString('ko-KR'),
+esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+ym=s=>s.slice(2,4)+'.'+(+s.slice(4,6)),md=s=>(+s.slice(4,6))+'월 '+(+s.slice(6,8))+'일',pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
+let D=null;
+function bar(g){const w=Math.min(Math.abs(g)/25*50,50);return `<div class="bar"><i class="${g>0?'up':''}" style="${g>0?'left:50%':'right:50%'};width:${w}%"></i></div>`}
+function draw(){
+ const H=D.items.filter(x=>x.confirmed.hold),ms=D.items[0].history.map(h=>h[0]);
+ const live=D.asof>D.confirmed_date;
+ const list=[...D.items].sort((a,b)=>b.confirmed.gap-a.confirmed.gap);
+ let ch=D.items.map(x=>{const h=x.history,n=h.length;return n>1&&h[n-1][1]!==h[n-2][1]?{x,on:h[n-1][1]}:null}).filter(Boolean);
+ $('#app').innerHTML=`<div class="top"><div class="box"><div class="k">현재 보유 신호 (${md(D.confirmed_date)} 확정)</div><div class="v">${H.map(x=>esc(x.asset)).join(', ')||'없음'}</div></div>
+ <div class="box"><div class="k">현금 몫</div><div class="v">${7-H.length} / 7</div></div><div class="box"><div class="k">다음 확정일</div><div class="v">${md(D.next_check)}</div></div></div>
+ <p><b>이번 확정에서 바뀐 것:</b> ${ch.length?ch.map(c=>`${esc(c.x.asset)} ${c.on?'매수 (현금 → 보유)':'매도 (보유 → 현금)'}`).join(', '):'없음'}</p>
+ <h2>종목별 신호</h2>`+list.map(x=>`<div class="row"><div><b>${esc(x.asset)}</b><div class="nm">${esc(x.name)} <code>${x.code}</code></div></div>
+ <div class="mid">${bar(x.confirmed.gap)}<div class="gap">평균 대비 ${pc(x.confirmed.gap)}</div></div>
+ <div class="px"><b>${won(x.confirmed.close)}원</b><span>평균 ${won(x.confirmed.ma)}원</span></div><div class="sig ${x.confirmed.hold?'on':''}">${x.confirmed.hold?'보유':'현금'}</div>
+ ${live&&x.now_hold!==x.confirmed.hold?`<div class="prov">${md(D.asof)} 가격으로는 ${x.now_hold?'보유':'현금'} 쪽 (${pc(x.gap)}) — 월말 전이라 아직 행동하지 않습니다</div>`:''}</div>`).join('')+
+ `<h2>최근 신호 기록</h2><div class="tw"><table><tr><th>자산</th>${ms.map(m=>`<th style="text-align:center">${ym(m)}</th>`).join('')}</tr>`+
+ D.items.map(x=>`<tr><td>${esc(x.asset)}</td>${x.history.map(h=>h[1]?'<td class="h">보유</td>':'<td class="c">현금</td>').join('')}</tr>`).join('')+
+ `</table></div><p class="sub">가격 기준일 ${md(D.asof)} · 계산 ${esc(D.updated)} · 자료: 네이버 증권</p>`;
+ calc()}
+function calc(){const a=+($('#amt').value.replace(/[^0-9]/g,''))||0,s=Math.floor(a/7);if(!D)return;
+ const H=D.items.filter(x=>x.confirmed.hold);
+ $('#calc').innerHTML=`<p>종목당 <b>${won(s)}원</b>, 현금으로 둘 몫 <b>${won(s*(7-H.length))}원</b></p>`+(H.length?`<div class="tw"><table><tr><th>보유 신호 종목</th><th>${md(D.asof)} 가격</th><th>수량(내림)</th><th>금액</th></tr>`+
+ H.map(x=>{const q=Math.floor(s/x.price);return `<tr><td>${esc(x.name)}</td><td>${won(x.price)}원</td><td>${won(q)}주</td><td>${won(q*x.price)}원</td></tr>`}).join('')+'</table></div>':'')}
+$('#amt').addEventListener('input',e=>{const v=e.target.value.replace(/[^0-9]/g,'');e.target.value=v?(+v).toLocaleString('ko-KR'):'';calc()});
+fetch('/data/etf-trend.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;draw()}).catch(()=>{$('#app').innerHTML='<p>신호를 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.</p>'});
+</script></body></html>
